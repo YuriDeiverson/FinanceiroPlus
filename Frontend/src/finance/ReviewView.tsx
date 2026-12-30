@@ -1,3 +1,4 @@
+import SummaryStrip from "./SummaryStrip";
 import { useRef, useState } from "react";
 import {
   ArrowLeft,
@@ -92,16 +93,9 @@ export default function ReviewView(props: Props) {
   if (tab === "start")
     return (
       <section className="n-review-start">
-        <span className="f-eyebrow">NO SEU RITMO</span>
-        <h2>
-          Um mês conferido.
-          <br />
-          Um próximo passo claro.
-        </h2>
-        <p>
-          Aqui você confere pagamentos e guarda um resumo do mês. Isso não paga
-          contas nem movimenta seu dinheiro.
-        </p>
+        <span className="f-eyebrow">{props.month.split("-").reverse().join(" / ")}</span>
+        <h2>Fechamento mensal</h2>
+        <p>Confira o que recebeu, revise pendências e salve o resumo do mês. Os pagamentos são confirmados em Despesas ou Cartões.</p>
         <button className="f-primary-btn" onClick={() => setTab("monthly")}>
           Conferir e fechar o mês
           <ArrowRight size={16} />
@@ -115,7 +109,7 @@ export default function ReviewView(props: Props) {
           <ArrowRight size={16} />
         </button>
         <button className="f-text-btn" onClick={() => setTab("weekly")}>
-          Prefiro uma revisão semanal rápida
+          Revisar a semana
         </button>
       </section>
     );
@@ -227,7 +221,7 @@ function ReviewWizard({
   }
   return (
     <>
-      <div className="f-metric-grid">
+      <SummaryStrip>
         <Metric
           label={kind === "weekly" ? "Semana iniciada em" : "Mês selecionado"}
           amount={kind === "weekly" ? displayDate(weekStart) : monthName(month)}
@@ -247,7 +241,7 @@ function ReviewWizard({
               : "Salve o progresso e continue quando preferir."
           }
         />
-      </div>
+      </SummaryStrip>
       {closed && kind === "monthly" ? (
         <Panel
           title="Fechamento preservado"

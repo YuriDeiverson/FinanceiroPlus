@@ -337,10 +337,12 @@ export function overview(snapshot: Snapshot, month: string, range?:{start:string
     (e) => e.amount,
   );
   const categories = new Map<string, number>();
-  current.forEach((c) =>
+  const purchases = snapshot.entries.filter(e => e.type === "expense" && !e.cancelled && matches(e.date));
+  const purchaseTotal = sumMoney(purchases, e => e.amount);
+  purchases.forEach((entry) =>
     categories.set(
-      c.entry.category,
-      (categories.get(c.entry.category) || 0) + cents(c.amount),
+      entry.category,
+      (categories.get(entry.category) || 0) + cents(entry.amount),
     ),
   );
   const ranked = [...categories]
@@ -356,6 +358,8 @@ export function overview(snapshot: Snapshot, month: string, range?:{start:string
     expenses,
     projected: (cents(available) + cents(futureIncome) - cents(pending)) / 100,
     overdue: rows.filter((c) => c.overdue),
+    purchases,
+    purchaseTotal,
     ranked,
     budgetCap: sumMoney(snapshot.budgets, (b) =>
       budgetAmount(snapshot, b.id, month),

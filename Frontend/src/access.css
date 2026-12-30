@@ -1,0 +1,9 @@
+.access-screen {--primary:#17664e;--gradient-start:#eaf4ed;--gradient-end:#f6f8f5;background:radial-gradient(ellipse at 15% 0,#7bc69d35,transparent 60%),linear-gradient(140deg,var(--gradient-start),var(--gradient-end))!important}
+.dark .access-screen{--gradient-start:#152b24;--gradient-end:#0f1614}
+.access-screen .max-w-md {max-width:420px}
+.access-screen form input {min-height:46px;border-radius:13px}
+.access-screen form button[type=submit] {min-height:46px;color:white;background:#17664e!important;border-radius:14px}
+.access-screen h1,.access-screen h2 {letter-spacing:-.7px}
+.access-screen form input:focus {outline:2px solid #2d966e}
+.f-dashboard-manager {--primary:#17664e}
+@media(max-width:640px){.access-screen input{font-size:16px}}

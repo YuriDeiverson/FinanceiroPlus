@@ -74,7 +74,7 @@ export const RegisterForm: React.FC<RegisterFormProps> = ({
 
   return (
     <div
-      className="min-h-screen flex items-center justify-center p-4"
+      className="access-screen min-h-screen flex items-center justify-center p-4"
       style={{ background: 'linear-gradient(to bottom right, var(--gradient-start), var(--gradient-end))' }}
     >
       <div className="w-full max-w-md">

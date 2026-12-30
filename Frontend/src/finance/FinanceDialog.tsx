@@ -40,6 +40,7 @@ export type DialogSpec =
 
 interface Props {
   spec: DialogSpec;
+  onEntryType?: (type: "income" | "expense") => void;
   snapshot: Snapshot;
   preferenceKey: string;
   onClose: () => void;
@@ -110,6 +111,7 @@ export default function FinanceDialog({
   spec,
   snapshot,
   preferenceKey,
+  onEntryType,
   onClose,
   onSubmit,
 }: Props) {
@@ -502,6 +504,10 @@ export default function FinanceDialog({
         <fieldset disabled={saving}>
           {entry && (
             <>
+              {onEntryType && !prefill && <div className="entry-mode" role="group" aria-label="Tipo de lançamento">
+                <button type="button" aria-pressed={!expense} onClick={() => expense && onEntryType("income")}>↙ Recebido</button>
+                <button type="button" aria-pressed={expense} onClick={() => !expense && onEntryType("expense")}>↗ Despesa</button>
+              </div>}
               <label className="f-amount">
                 <span>
                   {expense ? "Valor total da compra" : "Quanto você recebeu?"}{" "}

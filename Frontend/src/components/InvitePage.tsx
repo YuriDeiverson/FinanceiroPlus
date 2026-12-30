@@ -134,7 +134,7 @@ const InvitePage: React.FC = () => {
   if (loading) {
     return (
       <div
-        className="min-h-screen flex items-center justify-center"
+        className="access-screen min-h-screen flex items-center justify-center"
         style={{ background: 'linear-gradient(to bottom right, var(--gradient-start), var(--gradient-end))' }}
       >
         <div
@@ -158,7 +158,7 @@ const InvitePage: React.FC = () => {
   if (error && !inviteInfo) {
     return (
       <div
-        className="min-h-screen flex items-center justify-center"
+        className="access-screen min-h-screen flex items-center justify-center"
         style={{ background: 'linear-gradient(to bottom right, var(--gradient-start), var(--gradient-end))' }}
       >
         <div
@@ -213,7 +213,7 @@ const InvitePage: React.FC = () => {
 
   return (
     <div
-      className="min-h-screen flex items-center justify-center"
+      className="access-screen min-h-screen flex items-center justify-center"
       style={{ background: 'linear-gradient(to bottom right, var(--gradient-start), var(--gradient-end))' }}
     >
       <div

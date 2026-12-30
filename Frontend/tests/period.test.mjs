@@ -28,3 +28,14 @@ test('range overview changes period income while preserving cumulative available
 test('bank names identify the expected colors with accents and casing',()=>{
  assert.equal(bankColor('Itaú Unibanco'),'#ec7000');assert.equal(bankColor('NUbank'),'#820ad1');assert.equal(bankColor('Banco Santander'),'#ec0000');assert.equal(bankColor('Outro','','#123456'),'#123456');
 });
+
+test('closing-day purchase appears once in December while installments and cash remain separate',()=>{
+ const s={today:'2026-12-30',entries:[{id:'purchase',type:'expense',category:'Feira',date:'2026-12-20',amount:300},{id:'cancelled',type:'expense',category:'Feira',amount:150,date:'2026-12-01',cancelled:true}],charges:[1,2,3].map(i=>({entry_id:'purchase',due_date:'2027-0'+i+'-28',amount:100,paid_amount:0,installment:i})),payments:[],budgets:[],goals:[],balances:{available:800,reserved:100}};
+ const dec=overview(s,'2026-12'),jan=overview(s,'2027-01');
+ assert.equal(dec.purchaseTotal,300);
+ assert.deepEqual(dec.ranked,[{name:'Feira',value:300}]);
+ assert.equal(dec.expenses,0);
+ assert.equal(jan.expenses,100);
+ assert.equal(jan.purchaseTotal,0);
+ assert.equal(jan.available,800);
+});

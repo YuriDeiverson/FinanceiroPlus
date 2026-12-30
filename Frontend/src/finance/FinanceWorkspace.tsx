@@ -1,4 +1,4 @@
-import {monthRange,inRange,type DateRange} from "./period";
+import {monthRange,type DateRange} from "./period";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowDownLeft,
@@ -43,7 +43,6 @@ import { Empty, Panel } from "./ui";
 import { financeApi, FinanceError } from "./api";
 import {
   cardSummary,
-  chargeRows,
   displayDate,
   methodName,
   money,
@@ -60,6 +59,8 @@ import "./refresh.css";
 import "./calm.css";
 import "./sidebar.css";
 import "./depth.css";
+import "./studio.css";
+import { CalendarRange } from "lucide-react";
 import WelcomeTour from "./WelcomeTour";
 import PeriodPicker from "./PeriodPicker";
 
@@ -249,7 +250,7 @@ export default function FinanceWorkspace() {
       add_entry:
         payload.type === "income"
           ? "Receita registrada."
-          : "Despesa registrada.",
+          : "Despesa registrada em " + String(payload.date).split("-").reverse().join("/") + ".",
       save_budget: "Orçamento salvo.",
       save_card: "Cartão salvo.",
       save_subscription: "Assinatura salva.",
@@ -257,6 +258,7 @@ export default function FinanceWorkspace() {
       save_review: "Progresso salvo.",
       close_month: "Mês fechado. Resumo preservado.",
     };
+    if (action === "add_entry" && typeof payload.date === "string" && (payload.date < range.start || payload.date > range.end)) setRange(monthRange(monthOf(payload.date)));
     setNotice(labels[action] || "Alteração salva.");
     // Refresh failures cannot turn a confirmed payment into a second payment.
     await load();
@@ -273,7 +275,7 @@ export default function FinanceWorkspace() {
       );
     }
   }
-  function exportCsv() {
+  function exportCsv(filtered: ChargeRow[]) {
     if (!snapshot) return;
     const cell = (input: unknown) => {
       const text = String(input ?? "");
@@ -281,6 +283,7 @@ export default function FinanceWorkspace() {
     };
     const rows = [
       [
+        "Compra",
         "Vencimento",
         "Descrição",
         "Categoria",
@@ -290,9 +293,8 @@ export default function FinanceWorkspace() {
         "Pago",
         "Pendente",
       ],
-      ...chargeRows(snapshot)
-        .filter((r) => inRange(r.due_date,range))
-        .map((r) => [
+      ...filtered.map((r) => [
+          r.entry.date,
           r.due_date,
           r.entry.description,
           r.entry.category,
@@ -744,24 +746,12 @@ export default function FinanceWorkspace() {
           <House size={20} />
           <span>Início</span>
         </button>
-        <button
-          aria-current={page === "expenses" ? "page" : undefined}
-          onClick={() => go("expenses")}
-        >
-          <ArrowUpRight size={20} />
-          <span>Despesas</span>
+        <button aria-current={page === "planning" ? "page" : undefined} onClick={() => go("planning")}>
+          <CalendarRange size={20}/><span>Planejar</span>
         </button>
-        {page === "dashboard" && (
-          <button
-            className="f-bottom-add"
-            aria-label="Registrar despesa"
-            disabled={!snapshot}
-            onClick={() => setDialog({ kind: "entry", type: "expense" })}
-          >
-            <Plus size={24} />
-            <span>Registrar</span>
-          </button>
-        )}
+        {page === "dashboard" && <button className="f-bottom-add" aria-label="Registrar" disabled={!snapshot} onClick={() => openDialog({kind:"entry",type:"expense"})}>
+          <Plus size={22}/><span>Registrar</span>
+        </button>}
         <button
           aria-current={page === "cards" ? "page" : undefined}
           onClick={() => go("cards")}
@@ -778,6 +768,7 @@ export default function FinanceWorkspace() {
         <FinanceDialog
           key={`${currentDashboard?.id}:${JSON.stringify(dialog)}`}
           spec={dialog}
+          onEntryType={page === "dashboard" ? type => openDialog({kind:"entry",type}) : undefined}
           snapshot={snapshot}
           preferenceKey={`finance-quick:${user?.id}:${currentDashboard?.id}:${dialog.kind === "entry" ? dialog.type : dialog.kind}`}
           onClose={() => setDialog(null)}

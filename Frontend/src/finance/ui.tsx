@@ -179,6 +179,7 @@ export function ChargeList({
               {row.entry.installments > 1 &&
                 ` · ${row.installment}/${row.entry.installments}`}
             </p>
+            <small className="purchase-date">Compra {row.entry.date.split("-").reverse().join("/")} · venc. {row.due_date.split("-").reverse().join("/")}</small>
           </div>
           <div className="f-charge-date">
             <span>{displayDate(row.due_date)}</span>

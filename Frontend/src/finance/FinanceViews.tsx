@@ -1,5 +1,6 @@
-import {inRange,monthRange,type DateRange} from "./period";
+import {inRange,rangeLabel,monthRange,type DateRange} from "./period";
 import WalletView from "./WalletView";
+import SummaryStrip from "./SummaryStrip";
 import { useState } from "react";
 import {
   ArrowDownLeft,
@@ -38,7 +39,7 @@ interface Props {
   onDialog: (spec: DialogSpec) => void;
   onPay: (row: ChargeRow) => void;
   onCommand: (action: Action, payload: Record<string, unknown>) => void;
-  onExport: () => void;
+  onExport: (rows: ChargeRow[]) => void;
   onPlanning: (spec: PlanningDialogSpec) => void;
 }
 
@@ -55,7 +56,7 @@ export default function FinanceViews({
   onPlanning,
 }: Props) {
   const [search, setSearch] = useState("");
-  const [view, setView] = useState("month");
+  const [view, setView] = useState("all");
   const [visible, setVisible] = useState(20);
   const data = overview(snapshot, month, page === "income" || page === "expenses" ? range : undefined);
   const activeSubscriptions = snapshot.subscriptions.filter(
@@ -95,7 +96,7 @@ export default function FinanceViews({
     );
     return (
       <>
-        <div className="f-metric-grid">
+        <SummaryStrip period={rangeLabel(range)}>
           <Metric
             label="Receitas do período"
             amount={value(
@@ -141,7 +142,7 @@ export default function FinanceViews({
             )}
             note="Fora do saldo para despesas"
           />
-        </div>
+        </SummaryStrip>
         <Panel
           title="Suas receitas"
           subtitle="Distribua cada entrada entre despesas, metas e reserva livre."
@@ -239,24 +240,24 @@ export default function FinanceViews({
             ? r.due_date > range.end
             : view === "all"
               ? true
-              : inRange(r.due_date,range),
+              : view === "due" ? inRange(r.due_date, range) : inRange(r.entry.date,range),
       )
       .filter((r) =>
         `${r.entry.description} ${r.entry.category}`
           .toLowerCase()
           .includes(search.toLowerCase()),
       )
-      .sort((a, b) => a.due_date.localeCompare(b.due_date));
+      .sort((a,b) => (view === "all" || view === "month" ? b.entry.date.localeCompare(a.entry.date) || b.entry.created_at.localeCompare(a.entry.created_at) : 0) || a.due_date.localeCompare(b.due_date));
     return (
       <>
-        <div className="f-metric-grid">
+        <SummaryStrip period={rangeLabel(range)}>
           <Metric
-            label="Compromissos do período"
-            amount={value(data.expenses)}
-            note="Parcelas e despesas por vencimento"
+            label="Compras no período"
+            amount={value(data.purchaseTotal)}
+            note="Valor integral pela data da compra"
           />
           <Metric
-            label="Ainda falta pagar no período"
+            label="A pagar por vencimento"
             amount={value(sumMoney(data.current, (r) => r.open))}
             note="Confirmação somente após pagamento"
           />
@@ -266,15 +267,15 @@ export default function FinanceViews({
             note="Pendências continuam visíveis até quitar"
             danger={data.overdue.length > 0}
           />
-        </div>
+        </SummaryStrip>
         <Panel
-          title="Todas as despesas"
+          title="Despesas"
           subtitle="Uma linha por vencimento. Nenhuma parcela avança sozinha."
           action={
             <div className="f-inline-actions">
               <button
                 className="f-secondary-btn f-desktop-label"
-                onClick={onExport}
+                onClick={() => onExport(rows)}
               >
                 <Download size={15} />
                 Exportar
@@ -293,12 +294,14 @@ export default function FinanceViews({
                 setVisible(20);
               }}
             >
-              <option value="month">No período</option>
+              <option value="month">Compras no período</option>
+              <option value="due">Vencimentos no período</option>
               <option value="overdue">Em atraso</option>
-              <option value="future">Meses seguintes</option>
-              <option value="all">Todos os compromissos</option>
+              <option value="future">Após o período</option>
+              <option value="all">Todas as datas</option>
             </select>
           </div>
+          <p className="ledger-caption">{view === "all" ? "Todas as datas" : view === "overdue" ? "Pendências em atraso" : view === "future" ? "Após " + displayDate(range.end) : rangeLabel(range)} · {rows.length} lançamentos · {value(sumMoney(rows, row => row.amount))}</p>
           <ChargeList
             rows={rows.slice(0, visible)}
             snapshot={snapshot}
@@ -330,7 +333,7 @@ export default function FinanceViews({
   if (page === "budgets")
     return (
       <>
-        <div className="f-metric-grid">
+        <SummaryStrip period={monthName(month)}>
           <Metric
             label="Teto planejado para o mês"
             amount={value(data.budgetCap)}
@@ -356,9 +359,9 @@ export default function FinanceViews({
             )}
             note="Vincule novos gastos para acompanhar tetos"
           />
-        </div>
+        </SummaryStrip>
         <div className="f-section-heading">
-          <h2>Planejamento por envelope</h2>
+          <h2>Limites de gastos</h2>
           {add("Novo orçamento", { kind: "budget" })}
         </div>
         <div className="f-budget-grid">
@@ -437,7 +440,7 @@ export default function FinanceViews({
         <div className="f-section-heading">
           <div>
             <h2>Metas e reservas</h2>
-            <p>Dinheiro guardado fica fora do saldo livre.</p>
+            <p>{value(sumMoney(snapshot.goals, g => goalBalance(snapshot,g)))} guardados em {snapshot.goals.length} metas.</p>
           </div>
           {add("Nova meta", { kind: "goal" })}
         </div>
@@ -531,7 +534,7 @@ export default function FinanceViews({
   if (page === "subscriptions")
     return (
       <>
-        <div className="f-metric-grid">
+        <SummaryStrip period={monthName(month)}>
           <Metric
             label="Recorrências ativas"
             amount={String(activeSubscriptions.length)}
@@ -552,7 +555,7 @@ export default function FinanceViews({
             )}
             note="Incluído nas faturas, sem duplicação"
           />
-        </div>
+        </SummaryStrip>
         <Panel
           title="Suas assinaturas"
           subtitle="Recorrências geram despesas; nunca confirmam pagamentos sozinhas."

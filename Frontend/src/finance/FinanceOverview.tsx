@@ -21,6 +21,7 @@ import {
 import type { DialogSpec } from "./FinanceDialog";
 import {
   budgetAmount,
+  displayDate,
   monthName,
   monthOf,
   overview,
@@ -33,8 +34,8 @@ import { ChargeList, Empty, Insight, Panel, Progress } from "./ui";
 import { spendingMargin } from "./planning";
 
 const colors = [
-  "#8d80f4",
-  "#52b9ab",
+  "#168468",
+  "#dd9256",
   "#e5b270",
   "#db8da5",
   "#739bd6",
@@ -73,7 +74,7 @@ export default function FinanceOverview({
         ]
       : data.ranked;
   const upcoming = data.rows
-    .filter((r) => r.open > 0 && inRange(r.due_date,range))
+    .filter((r) => r.open > 0 && (r.overdue || inRange(r.due_date,range) || (r.installment === 1 && inRange(r.entry.date,range))))
     .sort((a, b) => a.due_date.localeCompare(b.due_date))
     .slice(0, 5);
   const tooltip = {
@@ -113,26 +114,27 @@ export default function FinanceOverview({
             <strong>{value(data.reserved)}</strong>
           </div>
           <div>
-            <span>Compromissos no período</span>
-            <strong>{value(data.expenses)}</strong>
+            <span>Compras no período</span>
+            <strong>{value(data.purchaseTotal)}</strong>
           </div>
-          <div className={data.projected < 0 ? "f-negative" : ""}>
+          <div className={(range.end < snapshot.today ? data.income-data.purchaseTotal : data.projected) < 0 ? "f-negative" : ""}>
             <span>
-              Sobra prevista até {range.end.split("-").reverse().join("/")}{" "}
+              {range.end < snapshot.today ? "Recebido menos compras" : "Sobra prevista até " + range.end.split("-").reverse().join("/")}{" "}
               <span
-                title="Disponível hoje + receitas liberadas previstas − tudo que ainda falta pagar até a data final escolhida, incluindo pendências anteriores. Reservas não entram automaticamente."
+                title={range.end < snapshot.today ? "Receitas recebidas menos o valor integral das compras do período, inclusive as parceladas." : "Saldo livre mais receitas previstas, descontando pendências até a data final."}
                 className="f-info-hint"
               >
                 ?
               </span>
             </span>
-            <strong>{value(data.projected)}</strong>
+            <strong>{value(range.end < snapshot.today ? data.income-data.purchaseTotal : data.projected)}</strong>
           </div>
         </div>
       </section>
+      <div className="period-line"><strong>{rangeLabel(range)}</strong><span>Recebido <b>{value(data.income)}</b></span><span>A pagar no período <b>{value(sumMoney(data.current, r => r.open))}</b></span></div>
       <div className="f-dashboard-grid">
         <Panel
-          title="Entradas e saídas"
+          title="Fluxo de caixa"
           subtitle={`Recebimentos e pagamentos reais · ${rangeLabel(range)}`}
           className="f-flow-panel"
           action={<span className="f-small-label">EM R$</span>}
@@ -140,7 +142,7 @@ export default function FinanceOverview({
           <div className="f-chart-legend">
             <span>
               <i style={{ background: colors[0] }} />
-              Receitas recebidas
+              Entradas
             </span>
             <span>
               <i style={{ background: colors[1] }} />
@@ -218,7 +220,7 @@ export default function FinanceOverview({
         </Panel>
         <Panel
           title="Para onde vai o dinheiro"
-          subtitle="Categorias por vencimento no período selecionado"
+          subtitle="Valor total por categoria na data da compra"
           className="f-category-panel"
         >
           {ranked.length ? (
@@ -247,8 +249,8 @@ export default function FinanceOverview({
                   </PieChart>
                 </ResponsiveContainer>
                 <div>
-                  <small>Comprometido</small>
-                  <strong>{value(data.expenses)}</strong>
+                  <small>Compras</small>
+                  <strong>{value(data.purchaseTotal)}</strong>
                 </div>
               </div>
               <div className="f-category-legend">
@@ -259,7 +261,7 @@ export default function FinanceOverview({
                       {r.name}
                     </span>
                     <strong>
-                      {Math.round((r.value / data.expenses) * 100)}%
+                      {Math.round((r.value / data.purchaseTotal) * 100)}%
                     </strong>
                   </div>
                 ))}
@@ -277,7 +279,7 @@ export default function FinanceOverview({
           subtitle={
             data.overdue.length
               ? `${data.overdue.length} compromisso(s) em atraso precisam de atenção`
-              : "Próximos pagamentos e pendências"
+              : "Vencimentos do período e primeiras parcelas de compras do período, inclusive na próxima fatura"
           }
           action={
             <button className="f-text-btn" onClick={() => go("expenses")}>
@@ -287,35 +289,33 @@ export default function FinanceOverview({
           }
           className="f-radar-panel"
         >
-          <ChargeList
+          <p className="ledger-caption">Em aberto · atrasos, vencimentos e compras do período</p>
+          {!upcoming.length ? <Empty title="Nenhuma pendência" text="Compras já pagas aparecem em Despesas e no gráfico por categoria."/> : <ChargeList
             rows={upcoming}
             snapshot={snapshot}
             format={value}
             onPay={onPay}
             compact
-          />
+          />}
         </Panel>
         <Panel
           title="Maiores gastos do período"
           subtitle="O que mais comprometeu seu orçamento"
           className="f-biggest-panel"
         >
-          {data.current.length ? (
+          {data.purchases.length ? (
             <div className="f-ranking">
-              {[...data.current]
+              {[...data.purchases]
                 .sort((a, b) => b.amount - a.amount)
                 .slice(0, 5)
                 .map((r, i) => (
                   <div key={r.id}>
                     <span className="f-ranking-number">0{i + 1}</span>
                     <div>
-                      <strong>{r.entry.description}</strong>
+                      <strong>{r.description}</strong>
                       <small>
-                        {r.entry.category}
-                        {r.entry.installments > 1
-                          ? ` · ${r.installment}/${r.entry.installments}`
-                          : ""}
-                      </small>
+                        {r.category}
+                         · {displayDate(r.date)}</small>
                     </div>
                     <strong>{value(r.amount)}</strong>
                   </div>
@@ -394,11 +394,11 @@ export default function FinanceOverview({
           subtitle="Sinais úteis para decidir o próximo passo"
         >
           <div className="f-insight-list">
-            <Insight
+            {range.end >= snapshot.today && <Insight
               icon={<ShieldCheck />}
               title={
                 data.projected >= 0
-                  ? "Seu mês tem espaço para respirar"
+                  ? "Saldo previsto positivo"
                   : "Os compromissos superam o saldo livre"
               }
               text={
@@ -406,7 +406,7 @@ export default function FinanceOverview({
                   ? "A sobra prevista considera o dinheiro liberado, as receitas previstas e o que ainda falta pagar até o mês selecionado."
                   : "Revise despesas, ajuste seus tetos ou libere uma parte das reservas. A previsão não usa automaticamente suas receitas extras."
               }
-            />
+            />}
             <Insight
               icon={<LayoutGrid />}
               title={
@@ -416,7 +416,7 @@ export default function FinanceOverview({
               }
               text={
                 data.ranked[0]
-                  ? `${Math.round((data.ranked[0].value / data.expenses) * 100)}% dos compromissos do mês estão nesta categoria. Abra Despesas para conferir os detalhes.`
+                  ? `${Math.round((data.ranked[0].value / data.purchaseTotal) * 100)}% das compras do período estão nesta categoria. Abra Despesas para conferir os detalhes.`
                   : "Use categorias consistentes nos lançamentos para enxergar seus hábitos com clareza."
               }
             />
