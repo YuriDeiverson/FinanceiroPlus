@@ -749,9 +749,9 @@ export default function FinanceWorkspace() {
         <button aria-current={page === "planning" ? "page" : undefined} onClick={() => go("planning")}>
           <CalendarRange size={20}/><span>Planejar</span>
         </button>
-        {page === "dashboard" && <button className="f-bottom-add" aria-label="Registrar" disabled={!snapshot} onClick={() => openDialog({kind:"entry",type:"expense"})}>
+        <button className="f-bottom-add" aria-label="Registrar" disabled={!snapshot} onClick={() => openDialog({kind:"entry",type:"expense",quick:true})}>
           <Plus size={22}/><span>Registrar</span>
-        </button>}
+        </button>
         <button
           aria-current={page === "cards" ? "page" : undefined}
           onClick={() => go("cards")}
@@ -768,7 +768,9 @@ export default function FinanceWorkspace() {
         <FinanceDialog
           key={`${currentDashboard?.id}:${JSON.stringify(dialog)}`}
           spec={dialog}
-          onEntryType={page === "dashboard" ? type => openDialog({kind:"entry",type}) : undefined}
+          onEntryType={dialog.kind === "entry" && (dialog.quick || page === "dashboard")
+            ? type => openDialog({kind:"entry", type, quick: dialog.quick})
+            : undefined}
           snapshot={snapshot}
           preferenceKey={`finance-quick:${user?.id}:${currentDashboard?.id}:${dialog.kind === "entry" ? dialog.type : dialog.kind}`}
           onClose={() => setDialog(null)}

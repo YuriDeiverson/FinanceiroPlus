@@ -28,7 +28,7 @@ import {
 } from "./model";
 
 export type DialogSpec =
-  | { kind: "entry"; type: "income" | "expense"; prefill?: Partial<Entry> }
+  | { kind: "entry"; type: "income" | "expense"; prefill?: Partial<Entry>; quick?: boolean }
   | { kind: "card"; item?: Card }
   | { kind: "budget"; item?: Budget; month?: string }
   | { kind: "goal"; item?: Goal; initialKind?: Goal["kind"] }
