@@ -1,3 +1,5 @@
+.f-workspace .f-balance-hero .f-text-btn { color: #d0f2e3 !important; font-size: 12px !important; }
+@media(max-width:749px){.f-workspace .n-help [role=tooltip]{position:fixed;bottom:100px;left:50%;right:auto;transform:translateX(-50%);width:calc(100vw - 40px);max-width:380px}}
 .f-workspace {
   --f-accent: #397a68;
   --f-accent-soft: #397a6810;
