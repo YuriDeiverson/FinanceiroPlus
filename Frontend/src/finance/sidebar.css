@@ -1,0 +1,228 @@
+.f-workspace .f-sidebar {
+  background: #132b23;
+  border-right: 1px solid #294339;
+  padding: 18px 14px 12px;
+  gap: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.f-sidebar .f-brand-symbol {
+  background: #477c65;
+  color: #effaf3;
+}
+.f-sidebar .f-brand strong > span {
+  color: #a9cfb9;
+}
+.f-sidebar .f-brand small {
+  color: #a7bfb0;
+}
+.f-sidebar .f-brand-collapse {
+  color: #adc8b8 !important;
+}
+.f-sidebar .f-sidebar-account {
+  width: 100%;
+  border: 1px solid #42614e;
+  background: #ffffff05;
+  color: #e2eee5;
+  cursor: pointer;
+  text-align: left;
+  margin: 22px 0 16px;
+  padding: 11px 10px;
+  min-height: 70px;
+}
+.f-sidebar .f-sidebar-account:hover {
+  background: #ffffff0c;
+}
+.f-sidebar .f-sidebar-account > span:first-child {
+  background: #365344;
+  color: #d2ebdc;
+  font-size: 10px;
+  flex-shrink: 0;
+}
+.f-sidebar .f-sidebar-account > div {
+  min-width: 0;
+  flex: 1;
+}
+.f-sidebar .f-sidebar-account strong {
+  font-size: 10px;
+  line-height: 1.6;
+  color: #edf4ee;
+  white-space: normal;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.f-sidebar .f-sidebar-account small {
+  color: #acc5b5;
+  font-size: 9px;
+  line-height: 1.6;
+  display: block;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.f-sidebar .f-account-dot {
+  background: #8bc4a6;
+}
+.f-sidebar .f-nav-label {
+  color: #91ad9c;
+  font-size: 8px;
+  margin: 0 10px 10px;
+}
+.f-sidebar nav {
+  gap: 3px;
+}
+.f-sidebar nav > button {
+  min-height: 35px;
+  padding: 8px 11px;
+  font-size: 10px;
+  line-height: 1.35;
+  color: #bfcec5;
+  border-radius: 9px;
+  gap: 11px;
+}
+.f-sidebar nav > button svg {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+}
+.f-sidebar nav > button:hover {
+  background: #ffffff08;
+  color: #fff;
+}
+.f-sidebar nav > button.is-active {
+  background: #355643;
+  color: #e4f7eb;
+  border-color: transparent;
+}
+.f-sidebar nav > button.is-active:before {
+  background: #a7d9bb;
+}
+.f-sidebar-bottom {
+  margin-top: 12px;
+}
+.f-sidebar nav em {
+  background: #684b3d;
+  color: #fae4db;
+}
+.s-tour-layer.f-workspace {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: transparent;
+  min-height: 0;
+  pointer-events: auto;
+}
+.s-tour-shade {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.s-tour-panel {
+  position: fixed;
+  width: 340px;
+  max-width: calc(100vw - 32px);
+  padding: 25px;
+  background: var(--f-card);
+  color: var(--f-text);
+  border: 1px solid var(--f-line);
+  border-radius: 17px;
+  box-shadow: 0 20px 65px #0005;
+  outline: none;
+}
+.s-tour-panel .s-tour-close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+}
+.s-tour-count {
+  font-size: 9px;
+  letter-spacing: 1.4px;
+  color: var(--f-accent);
+  margin-bottom: 14px;
+}
+.s-tour-panel h2 {
+  font-size: 20px;
+  line-height: 1.25;
+  letter-spacing: -0.5px;
+  margin-bottom: 13px;
+  padding-right: 8px;
+}
+.s-tour-panel > p:last-of-type {
+  font-size: 13px;
+  line-height: 1.8;
+  color: var(--f-sub);
+}
+.s-tour-panel footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 22px;
+}
+.s-tour-panel .f-primary-btn {
+  padding: 11px 16px !important;
+  min-height: 42px;
+}
+.s-tour-panel .f-text-btn {
+  font-size: 12px !important;
+}
+.f-sidebar-account:focus-visible {
+  outline: 2px solid #b5e3c7;
+  outline-offset: 3px;
+}
+@media (min-width: 1100px) {
+  .is-collapsed .f-sidebar-account {
+    display: flex !important;
+    min-height: 44px;
+    justify-content: center;
+    padding: 6px;
+    margin: 20px 0 14px;
+  }
+  .is-collapsed .f-sidebar-account > div,
+  .is-collapsed .f-sidebar-account > .f-account-dot {
+    display: none;
+  }
+}
+@media (max-height: 700px) {
+  .f-workspace .f-sidebar {
+    padding-top: 12px;
+  }
+  .f-sidebar .f-sidebar-account {
+    margin: 12px 0;
+    min-height: 60px;
+    padding: 8px;
+  }
+  .f-sidebar nav > button {
+    min-height: 31px;
+    padding-top: 6px;
+    padding-bottom: 6px;
+  }
+  .f-sidebar nav {
+    gap: 2px;
+  }
+  .f-sidebar .f-brand {
+    min-height: 36px;
+  }
+}
+@media (max-width: 699px) {
+  .s-tour-panel {
+    padding: 22px;
+  }
+  .s-tour-panel > p:last-of-type {
+    font-size: 14px;
+    line-height: 1.75;
+  }
+  .s-tour-panel h2 {
+    font-size: 21px;
+  }
+  .f-sidebar nav > button {
+    font-size: 11px;
+    min-height: 37px;
+  }
+  .f-sidebar .f-sidebar-account strong {
+    font-size: 11px;
+  }
+}

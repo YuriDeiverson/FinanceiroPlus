@@ -57,6 +57,7 @@ import "./workspace.css";
 import "./planning.css";
 import "./refresh.css";
 import "./calm.css";
+import "./sidebar.css";
 import WelcomeTour from "./WelcomeTour";
 import PeriodPicker from "./PeriodPicker";
 
@@ -398,10 +399,19 @@ export default function FinanceWorkspace() {
             <X size={20} />
           </button>
         </div>
-        <div className="f-sidebar-account">
+        <button
+          className="f-sidebar-account"
+          aria-label="Selecionar dashboard"
+          onClick={() => {
+            setSelector(true);
+            setMenu(false);
+          }}
+          title={currentDashboard?.name || "Selecionar dashboard"}
+        >
           <span>{user?.name?.slice(0, 2).toUpperCase()}</span>
           <div>
             <strong>{user?.name || "Minha conta"}</strong>
+            <small>{currentDashboard?.name || "Meu painel"}</small>
             <small>
               {currentDashboard?.is_shared
                 ? "Espaço compartilhado"
@@ -409,22 +419,13 @@ export default function FinanceWorkspace() {
             </small>
           </div>
           <span className="f-account-dot" />
-        </div>
-        <button
-          className="f-manage-spaces"
-          onClick={() => {
-            setSelector(true);
-            setMenu(false);
-          }}
-        >
-          <LayoutGrid size={17} />
-          <span>Dashboards e casal</span>
         </button>
         <p className="f-nav-label">SEU ESPAÇO</p>
         <nav>
           {nav.map(({ id, label, icon: Icon }, i) => (
             <button
               key={id}
+              data-tour-page={id}
               className={page === id ? "is-active" : ""}
               aria-label={label}
               title={collapsed ? label : undefined}
@@ -790,7 +791,11 @@ export default function FinanceWorkspace() {
         />
       )}
       {tourOpen && snapshot && (
-        <WelcomeTour onClose={closeTour} onNavigate={go} />
+        <WelcomeTour
+          onClose={closeTour}
+          onNavigate={go}
+          onMenuChange={setMenu}
+        />
       )}
       {selector && <DashboardSelector onClose={() => setSelector(false)} />}
       {planningDialog && snapshot && (

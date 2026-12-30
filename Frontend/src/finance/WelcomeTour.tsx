@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from "react";
-import { ArrowRight, Wallet, Check, X } from "lucide-react";
+import { useEffect, useId, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { ArrowLeft, ArrowRight, Check, X } from "lucide-react";
 import type { ExtendedPage } from "./model";
 const steps: { page: ExtendedPage; title: string; text: string }[] = [
   {
@@ -35,84 +36,204 @@ const steps: { page: ExtendedPage; title: string; text: string }[] = [
   {
     page: "review",
     title: "Feche o mês com calma",
-    text: "Confira o que foi registrado e pago. O fechamento é opcional e preserva um resumo. No menu Dashboards e casal, você mantém espaços pessoais e compartilhados separados.",
+    text: "Confira o que foi registrado e pago. O fechamento é opcional e preserva um resumo. Ao clicar no seu perfil no sidebar, você mantém espaços pessoais e compartilhados separados.",
   },
 ];
+
 export default function WelcomeTour({
   onClose,
   onNavigate,
+  onMenuChange,
 }: {
   onClose: () => void;
   onNavigate: (page: ExtendedPage) => void;
+  onMenuChange: (open: boolean) => void;
 }) {
-  const [step, setStep] = useState(0);
-  const dialog = useRef<HTMLDialogElement>(null);
+  const [step, setStep] = useState(0),
+    [box, setBox] = useState({ x: 0, y: 0, width: 0, height: 0 }),
+    [position, setPosition] = useState({ left: 16, top: 100 });
+  const panel = useRef<HTMLDivElement>(null),
+    callbacks = useRef({ onNavigate, onMenuChange, onClose });
+  callbacks.current = { onNavigate, onMenuChange, onClose };
+  const mask = useId().replaceAll(":", "");
   useEffect(() => {
-    const node = dialog.current!;
-    node.showModal();
-    return () => node.close();
+    const previous = document.activeElement as HTMLElement | null;
+    panel.current?.focus();
+    const key = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        callbacks.current.onClose();
+      }
+      if (event.key === "Tab") {
+        const items = panel.current?.querySelectorAll<HTMLElement>(
+          "button:not(:disabled)",
+        );
+        if (!items?.length) return;
+        const first = items[0],
+          last = items[items.length - 1];
+        if (
+          event.shiftKey &&
+          (document.activeElement === first ||
+            document.activeElement === panel.current)
+        ) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
+    };
+    document.addEventListener("keydown", key);
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", key);
+      document.body.style.overflow = overflow;
+      callbacks.current.onMenuChange(false);
+      previous?.focus();
+    };
   }, []);
+  useEffect(() => {
+    callbacks.current.onNavigate(steps[step].page);
+    callbacks.current.onMenuChange(innerWidth < 1100);
+    let frame = 0;
+    const measure = () => {
+      const target = document.querySelector<HTMLElement>(
+        '[data-tour-page="' + steps[step].page + '"]',
+      );
+      if (!target) return;
+      const rect = target.getBoundingClientRect();
+      const x = Math.max(4, rect.left - 5),
+        y = Math.max(4, rect.top - 5),
+        width = rect.width + 10,
+        height = rect.height + 10;
+      setBox({ x, y, width, height });
+      const pw = Math.min(340, innerWidth - 32),
+        ph = panel.current?.offsetHeight || 290;
+      const left =
+        innerWidth >= 700
+          ? Math.min(innerWidth - pw - 16, rect.right + 22)
+          : 16;
+      const below = rect.bottom + 18;
+      const top =
+        innerWidth >= 700
+          ? Math.max(16, Math.min(rect.top - 12, innerHeight - ph - 16))
+          : below + ph < innerHeight - 16
+            ? below
+            : Math.max(16, rect.top - ph - 18);
+      setPosition({ left, top });
+    };
+    const update = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(measure);
+    };
+    const timer = window.setTimeout(update, 240);
+    update();
+    window.addEventListener("resize", update);
+    window.addEventListener("scroll", update, true);
+    return () => {
+      clearTimeout(timer);
+      cancelAnimationFrame(frame);
+      window.removeEventListener("resize", update);
+      window.removeEventListener("scroll", update, true);
+    };
+  }, [step]);
   const current = steps[step];
-  return (
-    <dialog
-      ref={dialog}
-      className="n-tour"
-      onCancel={(e) => {
-        e.preventDefault();
-        onClose();
-      }}
-      aria-labelledby="tour-title"
-    >
-      <button
-        className="f-icon-btn n-tour-close"
-        aria-label="Pular apresentação"
-        onClick={onClose}
+  return createPortal(
+    <div className="f-workspace s-tour-layer">
+      <svg className="s-tour-shade" aria-hidden="true">
+        <defs>
+          <mask id={mask}>
+            <rect width="100%" height="100%" fill="white" />
+            <rect
+              x={box.x}
+              y={box.y}
+              width={box.width}
+              height={box.height}
+              rx="11"
+              fill="black"
+            />
+          </mask>
+        </defs>
+        <rect
+          width="100%"
+          height="100%"
+          fill="#071b14"
+          opacity=".78"
+          mask={"url(#" + mask + ")"}
+        />
+        <rect
+          x={box.x}
+          y={box.y}
+          width={box.width}
+          height={box.height}
+          rx="11"
+          fill="none"
+          stroke="#b1e7cb"
+          strokeWidth="2"
+        />
+      </svg>
+      <div
+        ref={panel}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="tour-title"
+        aria-describedby="tour-description"
+        tabIndex={-1}
+        className="s-tour-panel"
+        style={position}
       >
-        <X size={20} />
-      </button>
-      <div className="n-tour-art">
-        <Wallet size={48} />
-        <span>{step + 1}</span>
-      </div>
-      <p className="f-eyebrow">
-        SEU GUIA · {step + 1} DE {steps.length}
-      </p>
-      <h2 id="tour-title">{current.title}</h2>
-      <p>{current.text}</p>
-      <div className="n-tour-dots">
-        {steps.map((s, i) => (
-          <span className={i === step ? "is-active" : ""} key={s.page} />
-        ))}
-      </div>
-      <footer>
-        <button className="f-text-btn" onClick={onClose}>
-          Explorar sozinho
-        </button>
         <button
-          className="f-primary-btn"
-          onClick={() => {
-            if (step === steps.length - 1) {
-              onNavigate("dashboard");
-              onClose();
-            } else {
-              setStep(step + 1);
-              onNavigate(steps[step + 1].page);
-            }
-          }}
+          className="f-icon-btn s-tour-close"
+          aria-label="Pular apresentação"
+          onClick={onClose}
         >
-          {step === steps.length - 1 ? (
-            <>
-              Começar
-              <Check size={16} />
-            </>
-          ) : (
-            <>
-              Próximo
-              <ArrowRight size={16} />
-            </>
-          )}
+          <X size={18} />
         </button>
-      </footer>
-    </dialog>
+        <p className="s-tour-count">
+          PASSO {step + 1} DE {steps.length}
+        </p>
+        <h2 id="tour-title">{current.title}</h2>
+        <p id="tour-description">{current.text}</p>
+        <footer>
+          <button
+            className="f-text-btn"
+            onClick={() => (step ? setStep(step - 1) : onClose())}
+          >
+            {step ? (
+              <>
+                <ArrowLeft size={14} />
+                Voltar
+              </>
+            ) : (
+              "Pular tour"
+            )}
+          </button>
+          <button
+            className="f-primary-btn"
+            onClick={() => {
+              if (step === steps.length - 1) {
+                callbacks.current.onNavigate("dashboard");
+                onClose();
+              } else setStep(step + 1);
+            }}
+          >
+            {step === steps.length - 1 ? (
+              <>
+                Concluir
+                <Check size={15} />
+              </>
+            ) : (
+              <>
+                Próximo
+                <ArrowRight size={15} />
+              </>
+            )}
+          </button>
+        </footer>
+      </div>
+    </div>,
+    document.body,
   );
 }
