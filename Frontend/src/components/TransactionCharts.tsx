@@ -1,26 +1,12 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Transaction } from "../utils/types";
 import { formatCurrency } from "../utils/helpers";
+import { compactCurrency, monthlyTransactionTotals } from "../utils/chartData";
 
 interface TransactionChartsProps {
   data: Transaction[];
   chartType: "line" | "area" | "bar";
 }
-
-const MONTHS = [
-  "Jan",
-  "Fev",
-  "Mar",
-  "Abr",
-  "Mai",
-  "Jun",
-  "Jul",
-  "Ago",
-  "Set",
-  "Out",
-  "Nov",
-  "Dez",
-];
 
 const cssVar = (name: string, fallback: string): string => {
   if (typeof document === 'undefined') return fallback;
@@ -37,32 +23,11 @@ const TransactionCharts: React.FC<TransactionChartsProps> = ({
     import("recharts").then(setRecharts);
   }, []);
 
-  const chartData = useMemo(() => {
-    const monthly: Record<number, { receita: number; despesa: number }> = {};
+  const chartData = useMemo(() => monthlyTransactionTotals(data).map(row => ({
+    ...row, month: `${row.month.slice(5, 7)}/${row.month.slice(2, 4)}`,
+  })), [data]);
 
-    MONTHS.forEach((_, index) => {
-      monthly[index] = { receita: 0, despesa: 0 };
-    });
-
-    data
-      .filter((t) => t.status === "completed")
-      .forEach((t) => {
-        const month = new Date(t.date).getMonth();
-        const amount = Number(t.amount) || 0;
-
-        if (t.type === "income") {
-          monthly[month].receita += amount;
-        } else {
-          monthly[month].despesa += amount;
-        }
-      });
-
-    return MONTHS.map((label, index) => ({
-      month: label,
-      receita: monthly[index]?.receita ?? 0,
-      despesa: monthly[index]?.despesa ?? 0,
-    }));
-  }, [data]);
+  if (!chartData.length) return <div className="flex h-full items-center justify-center text-sm" style={{ color: "var(--text-secondary)" }}>Sem lançamentos concluídos neste período.</div>;
 
   if (!recharts) {
     return (
@@ -106,7 +71,7 @@ const TransactionCharts: React.FC<TransactionChartsProps> = ({
     margin: {
       top: 16,
       right: 8,
-      left: 16,
+      left: 0,
       bottom: 16,
     },
   };
@@ -139,10 +104,10 @@ const TransactionCharts: React.FC<TransactionChartsProps> = ({
           tick={{ fontSize: 12, fill: textSecondary }}
         />
         <YAxis
-          width={60}
+          width={42}
           axisLine={false}
           tickLine={false}
-          tickFormatter={(v: number) => formatCurrency(v)}
+          tickFormatter={compactCurrency}
           tick={{ fontSize: 11, fill: textSecondary }}
         />
         <Tooltip
@@ -185,10 +150,10 @@ const TransactionCharts: React.FC<TransactionChartsProps> = ({
           tick={{ fontSize: 12, fill: textSecondary }}
         />
         <YAxis
-          width={60}
+          width={42}
           axisLine={false}
           tickLine={false}
-          tickFormatter={(v: number) => formatCurrency(v)}
+          tickFormatter={compactCurrency}
           tick={{ fontSize: 11, fill: textSecondary }}
         />
         <Tooltip
@@ -227,10 +192,10 @@ const TransactionCharts: React.FC<TransactionChartsProps> = ({
           tick={{ fontSize: 12, fill: textSecondary }}
         />
         <YAxis
-          width={60}
+          width={42}
           axisLine={false}
           tickLine={false}
-          tickFormatter={(v: number) => formatCurrency(v)}
+          tickFormatter={compactCurrency}
           tick={{ fontSize: 11, fill: textSecondary }}
         />
         <Tooltip

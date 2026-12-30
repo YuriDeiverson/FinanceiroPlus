@@ -1,6 +1,7 @@
-export const API_BASE_URL = import.meta.env.DEV
-  ? "http://localhost:3002"
-  : import.meta.env.VITE_API_BASE_URL || import.meta.env.VITE_API_BASE_LOCAL_URL;
+export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL
+  || import.meta.env.VITE_API_URL
+  || import.meta.env.VITE_API_BASE_LOCAL_URL
+  || (import.meta.env.DEV ? "http://localhost:3002" : "");
 
 // Verificação da URL base
 console.log("🌐 API_BASE_URL configurada:", API_BASE_URL);

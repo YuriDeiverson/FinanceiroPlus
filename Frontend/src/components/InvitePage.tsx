@@ -42,7 +42,7 @@ const InvitePage: React.FC = () => {
 
   const fetchInviteInfo = async () => {
     try {
-      const response = await fetch(`${import.meta.env.VITE_API_BASE_URL || "http://localhost:3002"}/api/invite/${token}`);
+      const response = await fetch(`${API_BASE_URL}/api/invite/${token}`);
 
       if (response.ok) {
         const data = await response.json();
@@ -86,7 +86,7 @@ const InvitePage: React.FC = () => {
       const body = needsAccount ? { name: name.trim(), password } : {};
 
       const response = await fetch(
-        `${import.meta.env.VITE_API_BASE_URL || "http://localhost:3002"}/api/invite/${token}/accept`,
+        `${API_BASE_URL}/api/invite/${token}/accept`,
         {
           method: "POST",
           headers: {
@@ -444,3 +444,4 @@ const InvitePage: React.FC = () => {
 };
 
 export default InvitePage;
+import { API_BASE_URL } from "../utils/api";

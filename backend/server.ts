@@ -1,6 +1,7 @@
 import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
+import { configuredOrigins } from "./corsOrigins";
 
 import { supabaseAdmin } from "./supabase";
 import authRoutes from "./routes/auth";
@@ -13,6 +14,7 @@ import metasRoutes from "./routes/metas";
 import cardsRoutes from "./routes/cards";
 import subscriptionsRoutes from "./routes/subscriptions";
 import logosRoutes from "./routes/logos";
+import financeRoutes from "./routes/finance";
 
 // ====================
 // ENV
@@ -25,71 +27,14 @@ const app = express();
 // ====================
 // CORS (VERSÃO ESTÁVEL PRA VERCEL)
 // ====================
-const allowedOrigins = [
-  "http://localhost:5173",
-  "http://127.0.0.1:5173",
-  "https://financeiroplus.vercel.app",
-];
-
-// ✅ PRE-FLIGHT GARANTIDO (OBRIGATÓRIO NA VERCEL) - DEVE VIR ANTES DE TUDO
-app.use((req, res, next) => {
-  try {
-    console.log(
-      `[${new Date().toISOString()}] ${req.method} ${req.originalUrl} - Origin: ${req.headers.origin}`,
-    );
-
-    const origin = req.headers.origin;
-    const isAllowedOrigin = allowedOrigins.includes(origin || "");
-
-    // Set CORS headers for ALL responses - including errors
-    res.setHeader(
-      "Access-Control-Allow-Origin",
-      isAllowedOrigin ? origin || allowedOrigins[0] : allowedOrigins[0],
-    );
-    res.setHeader(
-      "Access-Control-Allow-Methods",
-      "GET, POST, PUT, DELETE, PATCH, OPTIONS",
-    );
-    res.setHeader(
-      "Access-Control-Allow-Headers",
-      "Content-Type, Authorization",
-    );
-    res.setHeader("Access-Control-Allow-Credentials", "true");
-
-    console.log(
-      `CORS headers set for origin: ${res.getHeader("Access-Control-Allow-Origin")}`,
-    );
-
-    // Handle preflight requests immediately - BEFORE any other middleware
-    if (req.method === "OPTIONS") {
-      console.log("Handling OPTIONS request - returning 204");
-      return res.status(204).end();
-    }
-
-    next();
-  } catch (error) {
-    console.error("Error in CORS middleware:", error);
-    // Even on error, try to send CORS headers
-    res.setHeader(
-      "Access-Control-Allow-Origin",
-      req.headers.origin || "https://financeiroplus.vercel.app",
-    );
-    res.setHeader("Access-Control-Allow-Credentials", "true");
-    return res.status(500).json({ error: "CORS middleware error" });
-  }
-});
-
-// Then apply cors middleware for additional safety
-app.use(
-  cors({
-    origin: allowedOrigins,
-    credentials: true,
-    methods: ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
-    allowedHeaders: ["Content-Type", "Authorization"],
-    preflightContinue: false,
-    optionsSuccessStatus: 204,
-  }),
-);
+const allowedOrigins = configuredOrigins(process.env);
+app.use(cors({
+  origin(origin, callback) { callback(null, !origin || allowedOrigins.includes(origin)); },
+  credentials: true,
+  methods: ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
+  allowedHeaders: ["Content-Type", "Authorization"],
+  optionsSuccessStatus: 204,
+}));
 
 // ====================
 // MIDDLEWARES
@@ -117,35 +62,6 @@ app.get("/", (_req, res) => {
 app.get("/health", (_req, res) => {
   res.json({
     status: "healthy",
-    timestamp: new Date().toISOString(),
-  });
-});
-
-// Test CORS endpoint
-app.options("/test-cors", (req, res) => {
-  console.log("Test CORS OPTIONS endpoint hit");
-  res.header(
-    "Access-Control-Allow-Origin",
-    req.headers.origin || "https://financeiroplus.vercel.app",
-  );
-  res.header(
-    "Access-Control-Allow-Methods",
-    "GET, POST, PUT, DELETE, PATCH, OPTIONS",
-  );
-  res.header("Access-Control-Allow-Headers", "Content-Type, Authorization");
-  res.header("Access-Control-Allow-Credentials", "true");
-  res.status(204).end();
-});
-
-app.get("/test-cors", (req, res) => {
-  console.log("Test CORS GET endpoint hit");
-  res.header(
-    "Access-Control-Allow-Origin",
-    req.headers.origin || "https://financeiroplus.vercel.app",
-  );
-  res.header("Access-Control-Allow-Credentials", "true");
-  res.json({
-    message: "CORS test successful",
     timestamp: new Date().toISOString(),
   });
 });
@@ -260,6 +176,7 @@ app.post("/api/invite/:token/accept", async (req, res) => {
 // ROTAS DE DOMÍNIO
 // ====================
 app.use("/api/logos", logosRoutes);
+app.use("/api/finance", financeRoutes);
 app.use("/api/budgets", budgetsRoutes);
 /** Rota explícita: garante POST pay-installment (evita 404 com sub-router em alguns ambientes). */
 app.post(
@@ -308,15 +225,7 @@ app.use(
       stack: error.stack,
       method: req.method,
       url: req.originalUrl,
-      headers: req.headers,
     });
-
-    // Ensure CORS headers even on error
-    res.header(
-      "Access-Control-Allow-Origin",
-      req.headers.origin || "https://financeiroplus.vercel.app",
-    );
-    res.header("Access-Control-Allow-Credentials", "true");
 
     res.status(500).json({
       error: "Internal server error",
@@ -345,9 +254,9 @@ app.use((req, res) => {
 // For Vercel serverless functions
 export default app;
 
-// Start server only in development
-if (process.env.NODE_ENV !== "production") {
-  const PORT = process.env.PORT || 3001;
+// Vercel uses the exported app; other hosts use the configured port.
+if (!process.env.VERCEL) {
+  const PORT = Number(process.env.PORT) || 3002;
   // 0.0.0.0: aceita conexões do celular na mesma rede (Wi‑Fi), não só localhost
   app.listen(PORT, "0.0.0.0", () => {
     console.log(`🚀 Server: http://localhost:${PORT} | LAN: http://<seu-ip>:${PORT}`);

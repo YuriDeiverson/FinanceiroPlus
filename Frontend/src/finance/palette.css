@@ -1,0 +1,52 @@
+/* Shared palette for authentication, system notices and the financial workspace. */
+:root,
+[data-theme="dark"] {
+  --bg: #10131d;
+  --bg-secondary: #202637;
+  --card: #191e2c;
+  --card-hover: #242b3d;
+  --border: #2b3245;
+  --border-light: #30394f;
+  --primary: #8572db;
+  --primary-light: #aa9af6;
+  --primary-bg: #9989ff18;
+  --primary-bg-hover: #9989ff28;
+  --success: #52ad98;
+  --success-light: #67c4ae;
+  --success-bg: #67c4ae13;
+  --danger: #d56c82;
+  --danger-light: #f08d9d;
+  --danger-bg: #f08d9d12;
+  --text: #edf0f8;
+  --text-secondary: #b1b8cb;
+  --text-muted: #8d97ae;
+  --input-bg: #141a27;
+  --input-border: #30394f;
+  --gradient-start: #24283c;
+  --gradient-end: #171c2b;
+}
+[data-theme="light"] {
+  --bg: #edeef3;
+  --bg-secondary: #e7eaf2;
+  --card: #f8f9fc;
+  --card-hover: #f0f1f7;
+  --border: #dfe2ed;
+  --border-light: #e4e7f0;
+  --primary: #7161d7;
+  --primary-light: #8070e5;
+  --primary-bg: #7161d711;
+  --primary-bg-hover: #7161d71d;
+  --success: #278a74;
+  --success-light: #278a74;
+  --success-bg: #278a7410;
+  --danger: #c7526b;
+  --danger-light: #b8425c;
+  --danger-bg: #c7526b0d;
+  --text: #252b3e;
+  --text-secondary: #646e85;
+  --text-muted: #768098;
+  --input-bg: #f1f3f8;
+  --input-border: #d8ddeb;
+  --gradient-start: #e7e5f3;
+  --gradient-end: #edeef3;
+}

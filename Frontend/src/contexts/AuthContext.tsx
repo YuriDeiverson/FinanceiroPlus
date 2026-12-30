@@ -464,8 +464,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
           }
         } catch (error) {
           console.error("❌ Erro ao verificar autenticação:", error);
-          console.log("🚪 Fazendo logout...");
-          logout();
+          // Network failures (including opening the PWA offline) must not erase
+          // the saved session. Invalid tokens are already handled by apiCall (401).
         }
       } else {
         console.log("⚠️ Nenhum token encontrado - usuário não autenticado");

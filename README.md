@@ -1,4 +1,16 @@
-# 📊 Painel Financeiro
+# Financeiro Plus
+
+Controle financeiro pessoal mobile-first com PWA, dashboard, cartões, parcelamentos, receitas reservadas e planejamento integrado.
+
+**Versão 3:** leia [PLANEJAMENTO_V3.md](PLANEJAMENTO_V3.md) para ativar as oito melhorias, contas e conciliação, estornos com histórico e fechamento mensal guiado. O guia também explica como os valores são calculados e os limites da implementação.
+
+No Supabase, aplique as migrações **001 e 002, nesta ordem**. Quem já tem a v2 aplica somente a 002. Configure a chave administrativa exclusivamente no backend e publique frontend e backend juntos. Execute testes e builds nas duas pastas. Não rode a 001 isoladamente sobre uma instalação v3.
+
+Os registros financeiros legados ficam fora dos cálculos; login e painéis são mantidos. A nova experiência usa a API `/api/finance`. Use o web/PWA; o app Expo continua legado. A documentação do núcleo de faturas e lançamentos está em [ECOSSISTEMA_FINANCEIRO.md](ECOSSISTEMA_FINANCEIRO.md), complementada pelo guia v3.
+
+## Documentação da base anterior
+
+A descrição abaixo é mantida como referência histórica. As instruções da nova experiência acima prevalecem; o backend atual usa Supabase/PostgreSQL.
 
 Um dashboard financeiro moderno e responsivo construído com React, TypeScript e Tailwind CSS.
 

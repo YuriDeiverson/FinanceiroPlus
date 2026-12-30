@@ -1,7 +1,8 @@
 import { useState, useEffect, useCallback } from "react";
 import { useAuth } from "./useAuth";
+import { API_BASE_URL } from "../utils/api";
 
-const API_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:3002";
+const API_URL = API_BASE_URL;
 
 export interface Notification {
   id: string;

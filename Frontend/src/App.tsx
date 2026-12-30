@@ -1,13 +1,14 @@
-import React from "react";
+import React, { lazy, Suspense } from "react";
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import { AuthProvider } from "./contexts/AuthContext";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import { useAuth } from "./hooks/useAuth";
 import AuthPage from "./components/AuthPage";
-import DashboardPage from "./components/DashboardPage";
+const DashboardPage = lazy(() => import("./components/DashboardPage"));
 import InvitePage from "./components/InvitePage";
 import { FiltersProvider } from "./hooks/useFilters";
 import { ToastProvider } from "./components/ToastProvider";
+import PwaStatus from "./components/PwaStatus";
 
 const App: React.FC = () => {
   console.log("🚀 App: Aplicação iniciada");
@@ -17,7 +18,8 @@ const App: React.FC = () => {
       <AuthProvider>
         <ToastProvider>
           <Router>
-            <AppContent />
+            <Suspense fallback={<div className="flex min-h-dvh items-center justify-center" role="status">Carregando suas finanças…</div>}><AppContent /></Suspense>
+            <PwaStatus />
           </Router>
         </ToastProvider>
       </AuthProvider>

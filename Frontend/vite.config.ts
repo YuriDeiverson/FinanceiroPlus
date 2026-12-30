@@ -1,5 +1,6 @@
 import { defineConfig, type UserConfig } from "vite";
 import react from "@vitejs/plugin-react-swc";
+import { financePwa } from "./pwa";
 
 export default defineConfig(({ mode }) => {
   const isDev = mode === "development";
@@ -15,7 +16,7 @@ export default defineConfig(({ mode }) => {
   };
 
   return {
-    plugins: [react()],
+    plugins: [react(), financePwa()],
 
     build,
 

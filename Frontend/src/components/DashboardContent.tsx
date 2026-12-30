@@ -32,6 +32,7 @@ import {
 } from "../utils/dateMonth";
 import { dedupePendingInstallmentsForMonth } from "../utils/cardUsageMonth";
 import { formatCurrency } from "../utils/helpers";
+import { compactCurrency, groupCategoryTotals } from "../utils/chartData";
 
 interface DashboardContentProps {
   transactions: Transaction[];
@@ -245,10 +246,7 @@ const DashboardContent: React.FC<DashboardContentProps> = ({
     catSpending[k] = (catSpending[k] || 0) + (e.amount || 0);
   });
 
-  const pieData = Object.entries(catSpending)
-    .sort((a, b) => b[1] - a[1])
-    .slice(0, 6)
-    .map(([key, value]) => ({ name: key, value, key }));
+  const pieData = groupCategoryTotals(catSpending);
 
   const expenseBudgets = budgets.filter((b) => b.type === "expense");
 
@@ -379,12 +377,12 @@ const DashboardContent: React.FC<DashboardContentProps> = ({
                   Receitas vs Gastos
                 </h3>
                 <p className="text-xs" style={{ color: "var(--text-muted)" }}>
-                  Últimos 6 meses
+                  Últimos 6 meses · valores em R$
                 </p>
               </div>
             </div>
             <ResponsiveContainer width="100%" height={220}>
-              <BarChart data={barData} barGap={4} barSize={18}>
+              <BarChart data={barData} barGap={3} maxBarSize={18} accessibilityLayer>
                 <CartesianGrid
                   strokeDasharray="3 3"
                   stroke="var(--border-light)"
@@ -397,23 +395,24 @@ const DashboardContent: React.FC<DashboardContentProps> = ({
                   tickLine={false}
                 />
                 <YAxis
+                  width={42}
                   tick={{ fontSize: 11, fill: "var(--text-muted)" }}
                   axisLine={false}
                   tickLine={false}
-                  tickFormatter={(v) =>
-                    `R$${(v / 1000).toFixed(0)}k`
-                  }
+                  tickFormatter={compactCurrency}
                 />
                 <Tooltip
                   formatter={(v) => formatCurrency(Number(v))}
                   contentStyle={tooltipStyle}
                 />
                 <Bar
+                  isAnimationActive={false}
                   dataKey="Receitas"
                   fill="hsl(167,68%,42%)"
                   radius={[6, 6, 0, 0]}
                 />
                 <Bar
+                  isAnimationActive={false}
                   dataKey="Gastos"
                   fill="hsl(0,80%,56%)"
                   radius={[6, 6, 0, 0]}
@@ -469,6 +468,7 @@ const DashboardContent: React.FC<DashboardContentProps> = ({
                 <ResponsiveContainer width="100%" height={180}>
                   <PieChart>
                     <Pie
+                      isAnimationActive={false}
                       data={pieData}
                       cx="50%"
                       cy="50%"
