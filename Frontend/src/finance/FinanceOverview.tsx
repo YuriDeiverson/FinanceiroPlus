@@ -21,7 +21,6 @@ import type { DialogSpec } from "./FinanceDialog";
 import {
   addMonth,
   budgetAmount,
-  displayDate,
   monthOf,
   overview,
   sumMoney,
@@ -128,13 +127,11 @@ export default function FinanceOverview({
         <div className="f-balance-main">
           <div>
             <p>
-              <span className="f-live-dot" /> MARGEM ESTIMADA PARA GASTAR
+              <span className="f-live-dot" /> SALDO DISPONÍVEL
             </p>
-            <h2>{value(margin.amount)}</h2>
+            <h2>{value(data.available)}</h2>
             <span>
-              {margin.next
-                ? `Até ${displayDate(margin.next)} · próxima entrada confiável prevista`
-                : "Próximos 30 dias · cadastre uma receita prevista"}
+              Margem estimada para novos gastos: {value(margin.amount)}
             </span>
             <button className="f-text-btn" onClick={() => go("planning")}>
               Entender previsão e simular compra <ArrowRight size={14} />

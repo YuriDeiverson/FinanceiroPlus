@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import HelpTip from "./HelpTip";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -32,8 +33,7 @@ export function Panel({
     <section className={`f-panel ${className}`}>
       <div className="f-panel-header">
         <div>
-          <h2>{title}</h2>
-          {subtitle && <p>{subtitle}</p>}
+          <div className="n-section-line"><h2>{title}</h2>{subtitle && <HelpTip text={subtitle}/>}</div>
         </div>
         {action}
       </div>
@@ -102,7 +102,9 @@ export function Metric({
 }) {
   return (
     <div className={`f-metric ${danger ? "is-danger" : ""}`}>
-      <span>{label}</span>
+      <span>
+        {label} <HelpTip text={note} />
+      </span>
       <strong>{amount}</strong>
       <small>{note}</small>
     </div>

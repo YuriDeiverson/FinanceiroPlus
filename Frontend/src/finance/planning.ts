@@ -437,7 +437,7 @@ export function forecastEvents(
           },
         );
         const amount = Math.min(
-          Math.max(0,remaining-scheduledFunding),
+          Math.max(0, remaining - scheduledFunding),
           Math.max(
             0,
             plan -

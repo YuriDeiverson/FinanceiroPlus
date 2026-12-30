@@ -1,0 +1,531 @@
+.f-workspace-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 22px;
+}
+.f-context-title h1 {
+  font-size: 23px;
+  letter-spacing: -0.8px;
+}
+.f-toolbar-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.f-quick-actions {
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+}
+.f-manage-spaces {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  color: #c9c3ef;
+  font-size: 11px;
+  padding: 13px 10px;
+  margin-bottom: 12px;
+  text-align: left;
+}
+.f-workspace-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.f-page-dashboard .f-main {
+  display: flex;
+  flex-direction: column;
+}
+.f-page-dashboard .f-onboarding {
+  order: 1;
+  margin-top: 24px;
+}
+.f-page-dashboard .f-page-footer {
+  order: 2;
+}
+.f-onboarding {
+  position: relative;
+  flex-wrap: wrap;
+}
+.f-onboarding > .f-icon-btn {
+  position: absolute;
+  right: 8px;
+  top: 8px;
+}
+.f-page-goals .f-goal-grid > .f-panel {
+  border-radius: 25px;
+  background: linear-gradient(145deg, var(--f-card), var(--f-accent-soft));
+  border: 0;
+}
+.f-page-goals .f-goal-grid > .f-panel:nth-child(3n) {
+  background: linear-gradient(145deg, var(--f-card), #39aa9617);
+}
+.f-page-budgets .f-budget-grid {
+  gap: 0;
+  background: var(--f-card);
+  border-radius: 18px;
+  padding: 6px 22px;
+}
+.f-page-budgets .f-budget-grid > .f-panel {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  border-bottom: 1px solid var(--f-line);
+  background: transparent;
+}
+.f-page-income .f-metric:first-child {
+  background: var(--f-green-soft);
+  border-color: transparent;
+}
+.f-page-expenses .f-panel {
+  border-radius: 12px;
+}
+.f-page-subscriptions .f-subscription-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.f-page-subscriptions .f-subscription-list > article {
+  border: 1px solid var(--f-line);
+  border-radius: 18px;
+  padding: 22px;
+  background: var(--f-raised);
+}
+.f-period {
+  position: relative;
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--f-line);
+  border-radius: 12px;
+  background: var(--f-card);
+  padding: 3px;
+}
+.f-period > button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+  min-height: 35px;
+  color: var(--f-sub);
+}
+.f-period-trigger {
+  gap: 9px;
+  font-size: 11px;
+  text-transform: capitalize;
+  padding: 0 9px;
+}
+.f-period-popover {
+  position: absolute;
+  right: 0;
+  top: 48px;
+  z-index: 70;
+  width: 300px;
+  padding: 16px;
+  border: 1px solid var(--f-line);
+  border-radius: 18px;
+  box-shadow: 0 15px 50px #171c2b25;
+  background: var(--f-card);
+  color: var(--f-text);
+}
+.react-calendar {
+  width: 100%;
+  font-family: inherit;
+}
+.react-calendar button {
+  cursor: pointer;
+}
+.react-calendar__navigation {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 14px;
+}
+.react-calendar__navigation button {
+  min-height: 35px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+.react-calendar__navigation__label {
+  font-weight: 600;
+}
+.react-calendar__tile {
+  padding: 14px 3px;
+  border-radius: 10px;
+  font-size: 12px;
+}
+.react-calendar__tile:hover,
+.react-calendar__navigation button:hover {
+  background: var(--f-accent-soft);
+}
+.react-calendar__tile--active {
+  background: var(--f-accent) !important;
+  color: white;
+}
+.react-calendar__tile--now {
+  box-shadow: inset 0 0 0 1px var(--f-accent);
+}
+.f-period-popover > .f-text-btn {
+  margin-top: 15px;
+  width: 100%;
+  justify-content: center;
+}
+.f-wallet-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  border: 1px solid var(--f-line);
+  border-radius: 25px;
+  overflow: hidden;
+  margin-bottom: 28px;
+  background: var(--f-card);
+}
+.f-wallet-stage {
+  min-width: 0;
+  padding: 28px 32px;
+  background:
+    radial-gradient(ellipse at 40% 40%, #9384eb25, transparent 70%),
+    var(--f-raised);
+}
+.f-wallet-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.f-wallet-heading h1 {
+  font-size: 28px;
+  letter-spacing: -1px;
+  margin-top: 8px;
+}
+.f-wallet-stack {
+  position: relative;
+  width: 100%;
+  max-width: 360px;
+  margin: 40px auto 20px;
+  padding: 0 10px 35px;
+  isolation: isolate;
+}
+.f-wallet-back {
+  position: absolute;
+  inset: 0 15px 42px;
+  border-radius: 20px;
+  background: #adbac9;
+  transform: rotate(-9deg);
+  z-index: -2;
+}
+.f-wallet-back.second {
+  background: #a79ad1;
+  transform: rotate(6deg);
+  z-index: -1;
+}
+.f-wallet-card {
+  position: relative;
+  border-radius: 18px;
+  padding: 25px;
+  color: white;
+  background:
+    radial-gradient(circle at 100% 0, #ffffff40, transparent 65%),
+    linear-gradient(120deg, var(--wallet-color), #1d2339);
+  box-shadow: 0 20px 30px #171c2b25;
+  overflow: hidden;
+  min-height: 205px;
+}
+.f-wallet-card:after {
+  content: "";
+  position: absolute;
+  right: -65px;
+  bottom: -100px;
+  width: 270px;
+  height: 270px;
+  border: 35px solid #ffffff0b;
+  border-radius: 50%;
+  pointer-events: none;
+}
+.f-wallet-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13px;
+}
+.f-wallet-chip {
+  display: block;
+  margin: 22px 0 13px;
+  width: 32px;
+  height: 24px;
+  border-radius: 6px;
+  background: linear-gradient(130deg, #e6d5ad, #bda971);
+  border: 1px solid #f4e7c6;
+}
+.f-wallet-card h2 {
+  font-size: 20px;
+  letter-spacing: -0.3px;
+}
+.f-wallet-digits {
+  font-size: 16px;
+  letter-spacing: 3px;
+  margin: 13px 0;
+}
+.f-wallet-card-bottom {
+  display: flex;
+  align-items: center;
+  gap: 27px;
+  margin-top: 20px;
+}
+.f-wallet-card-bottom span {
+  font-size: 7px;
+  letter-spacing: 1px;
+  opacity: 0.85;
+}
+.f-wallet-card-bottom strong {
+  display: block;
+  font-size: 11px;
+  letter-spacing: 0;
+  margin-top: 4px;
+}
+.f-wallet-card-bottom svg {
+  margin-left: auto;
+}
+.f-wallet-pocket {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 64px;
+  background: linear-gradient(100deg, #2c3047, #42465e);
+  box-shadow: 0 12px 22px #171c2b20;
+  border: 1px solid #ffffff20;
+  border-radius: 9px 9px 19px 19px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+  color: #d9dae7;
+  font-size: 8px;
+  letter-spacing: 2px;
+}
+.f-wallet-pocket i {
+  width: 30px;
+  height: 18px;
+  border-radius: 4px;
+  background: #ffffff12;
+}
+.f-wallet-tabs {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 10px 2px;
+}
+.f-wallet-tabs button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 13px;
+  border: 1px solid var(--f-line);
+  border-radius: 25px;
+  white-space: nowrap;
+  font-size: 11px;
+  background: var(--f-card);
+}
+.f-wallet-tabs button[aria-pressed="true"] {
+  border-color: var(--f-accent);
+  color: var(--f-accent);
+}
+.f-wallet-tabs i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+.f-wallet-invoice {
+  padding: 34px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+}
+.f-wallet-invoice-heading {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--f-muted);
+}
+.f-wallet-total {
+  font-size: 39px;
+  font-weight: 500;
+  letter-spacing: -1.5px;
+  margin: 12px 0;
+}
+.f-wallet-limit {
+  width: 100%;
+  margin: 35px 0;
+}
+.f-wallet-limit > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 11px;
+}
+.f-wallet-limit .f-progress {
+  display: block;
+  margin: 13px 0;
+  height: 6px;
+}
+.f-wallet-limit small {
+  font-size: 10px;
+  color: var(--f-muted);
+}
+.f-wallet-invoice > .f-primary-btn {
+  width: 100%;
+  justify-content: center;
+}
+.f-wallet-invoice > .f-field-note {
+  margin-top: 15px;
+}
+.f-wallet-transactions {
+  padding: 25px;
+  border: 1px solid var(--f-line);
+  border-radius: 20px;
+  background: var(--f-card);
+}
+.f-wallet-purchases article {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) auto;
+  gap: 14px;
+  align-items: center;
+  border-bottom: 1px solid var(--f-line);
+  padding: 18px 0;
+}
+.f-wallet-purchases article:last-child {
+  border: 0;
+}
+.f-wallet-purchases strong {
+  font-size: 12px;
+}
+.f-wallet-purchases small {
+  display: block;
+  font-size: 10px;
+  color: var(--f-muted);
+  margin-top: 6px;
+}
+.f-wallet-purchases article > div:last-child {
+  text-align: right;
+}
+@media (max-width: 1099px) {
+  .f-workspace-toolbar {
+    flex-wrap: wrap;
+  }
+  .f-context-title:empty {
+    display: none;
+  }
+  .f-toolbar-controls {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .f-wallet-stage {
+    padding: 24px;
+  }
+  .f-wallet-invoice {
+    padding: 25px;
+  }
+  .f-wallet-total {
+    font-size: 32px;
+  }
+  .f-page-subscriptions .f-subscription-list {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 749px) {
+  .f-wallet-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .f-wallet-stage {
+    padding: 24px 20px;
+  }
+  .f-wallet-invoice {
+    padding: 26px;
+  }
+  .f-wallet-stack {
+    max-width: 330px;
+  }
+  .f-wallet-card {
+    padding: 22px;
+  }
+  .f-wallet-limit {
+    margin: 25px 0;
+  }
+  .f-wallet-transactions {
+    padding: 20px;
+  }
+  .f-wallet-purchases article {
+    gap: 9px;
+    grid-template-columns: 32px minmax(0, 1fr) auto;
+  }
+  .f-wallet-purchases strong {
+    font-size: 12px;
+  }
+  .f-period-trigger {
+    font-size: 12px;
+  }
+  .f-toolbar-controls {
+    gap: 9px;
+  }
+  .f-toolbar-controls > .f-quick-actions {
+    width: 100%;
+  }
+  .f-quick-actions > div {
+    width: 100%;
+  }
+  .f-quick-actions button {
+    flex: 1;
+    justify-content: center;
+  }
+  .f-workspace-toolbar {
+    margin-bottom: 18px;
+  }
+  .f-period-popover {
+    left: 0;
+    right: auto;
+    width: min(300px, calc(100vw - 36px));
+  }
+  .f-page-dashboard .f-balance-hero {
+    margin-top: 0;
+  }
+  .f-page-budgets .f-budget-grid {
+    grid-template-columns: 1fr;
+    padding: 0;
+  }
+  .f-page-budgets .f-budget-grid > .f-panel {
+    border-radius: 16px;
+    margin-bottom: 12px;
+  }
+  .f-wallet-heading h1 {
+    font-size: 27px;
+  }
+}
+
+.f-sidebar-note {
+  display: none;
+}
+@media (min-width: 1100px) {
+  .is-collapsed .f-manage-spaces span {
+    display: none;
+  }
+}
+@media (max-width: 649px) {
+  .f-dashboard-manager > div:nth-child(2) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5px;
+  }
+  .f-dashboard-manager > div {
+    padding: 16px;
+  }
+  .f-dashboard-manager h2 {
+    font-size: 20px;
+  }
+  .f-dashboard-manager input,
+  .f-dashboard-manager textarea {
+    font-size: 16px;
+  }
+}

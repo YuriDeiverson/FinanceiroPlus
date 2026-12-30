@@ -172,7 +172,7 @@ export const DashboardSelector: React.FC<DashboardSelectorProps> = ({ onClose })
         style={{ backgroundColor: "var(--overlay)" }}
       >
         <div
-          className="rounded-3xl w-full max-w-3xl max-h-[85vh] overflow-hidden flex flex-col"
+          className="f-dashboard-manager rounded-3xl w-full max-w-3xl max-h-[85vh] overflow-hidden flex flex-col"
           style={{
             backgroundColor: "var(--card)",
             boxShadow: "var(--shadow)",

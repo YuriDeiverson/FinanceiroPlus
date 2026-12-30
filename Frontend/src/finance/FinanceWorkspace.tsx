@@ -1,12 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowDownLeft,
-  ArrowRight,
   ArrowUpRight,
   Bell,
-  CalendarDays,
   Check,
-  ChevronLeft,
   ChevronRight,
   CircleAlert,
   CreditCard,
@@ -24,13 +21,11 @@ import {
   RefreshCw,
   Repeat2,
   ShieldCheck,
-  Sparkles,
   Sun,
   Target,
   Wallet,
   X,
   CalendarCheck2,
-  Landmark,
   TrendingUp,
 } from "lucide-react";
 import { useAuth } from "../hooks/useAuth";
@@ -46,7 +41,6 @@ import PlanningDialog, { type PlanningDialogSpec } from "./PlanningDialog";
 import { Empty, Panel } from "./ui";
 import { financeApi, FinanceError } from "./api";
 import {
-  addMonth,
   cardSummary,
   chargeRows,
   displayDate,
@@ -61,6 +55,10 @@ import {
 } from "./model";
 import "./workspace.css";
 import "./planning.css";
+import "./refresh.css";
+import "./calm.css";
+import WelcomeTour from "./WelcomeTour";
+import PeriodPicker from "./PeriodPicker";
 
 const nav = [
   { id: "dashboard", label: "Visão geral", icon: House },
@@ -71,26 +69,8 @@ const nav = [
   { id: "goals", label: "Metas e reservas", icon: Target },
   { id: "subscriptions", label: "Assinaturas", icon: Repeat2 },
   { id: "planning", label: "Planejamento", icon: TrendingUp },
-  { id: "accounts", label: "Contas e movimentos", icon: Landmark },
   { id: "review", label: "Revisão e histórico", icon: CalendarCheck2 },
 ] as const;
-const descriptions: Record<Page, string> = {
-  dashboard: "Um retrato claro do seu dinheiro, sem adivinhação.",
-  income: "O que entra, o que fica reservado e o que você pode usar.",
-  expenses:
-    "Cada compromisso no mês certo. Cada pagamento confirmado por você.",
-  cards: "Faturas, compras parceladas e limite disponível, no mesmo lugar.",
-  budgets: "Defina seus limites antes de gastar. Acompanhe durante o mês.",
-  goals: "Dê um destino ao dinheiro que você quer preservar.",
-  subscriptions:
-    "Suas recorrências organizadas. Sem perder uma cobrança de vista.",
-  planning:
-    "Decida antes de gastar. Veja a margem, teste uma compra e acompanhe o plano.",
-  accounts:
-    "Confira onde o dinheiro está. Mova entre contas sem duplicar receitas ou despesas.",
-  review:
-    "Uma revisão por vez. Fechamentos, correções e decisões preservados no histórico.",
-};
 function stored(key: string) {
   try {
     return localStorage.getItem(key) === "true";
@@ -103,6 +83,27 @@ export default function FinanceWorkspace() {
   const { user, logout, currentDashboard, dashboards, switchDashboard } =
     useAuth();
   const { isDark, toggleTheme } = useTheme();
+  const [tourOpen, setTourOpen] = useState(false);
+  const tourKey = `finance-tour-v5:${user?.id}:${currentDashboard?.id}`;
+  useEffect(() => {
+    if (!snapshotReady()) return;
+    try {
+      if (localStorage.getItem(tourKey) !== "done") setTourOpen(true);
+    } catch {
+      /* Optional. */
+    }
+    function snapshotReady() {
+      return !!user?.id && !!currentDashboard?.id;
+    }
+  }, [tourKey, user?.id, currentDashboard?.id]);
+  function closeTour() {
+    setTourOpen(false);
+    try {
+      localStorage.setItem(tourKey, "done");
+    } catch {
+      /* Optional. */
+    }
+  }
   const [page, setPage] = useState<Page>("dashboard");
   const [month, setMonth] = useState(() => {
     const n = new Date();
@@ -117,6 +118,7 @@ export default function FinanceWorkspace() {
   const [menu, setMenu] = useState(false);
   const [reminders, setReminders] = useState(false);
   const [selector, setSelector] = useState(false);
+
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
@@ -209,6 +211,11 @@ export default function FinanceWorkspace() {
     window.addEventListener("keydown", close);
     return () => window.removeEventListener("keydown", close);
   }, []);
+  useEffect(() => {
+    if (!notice) return;
+    const timer = window.setTimeout(() => setNotice(""), 6500);
+    return () => clearTimeout(timer);
+  }, [notice]);
   const data = useMemo(
     () => (snapshot ? overview(snapshot, month) : null),
     [snapshot, month],
@@ -232,7 +239,20 @@ export default function FinanceWorkspace() {
     if (currentId.current !== dashboard) return;
     setDialog(null);
     setPlanningDialog(null);
-    setNotice("Tudo certo. Registro salvo com segurança.");
+    const labels: Record<string, string> = {
+      save_goal: "Meta criada e salva.",
+      add_entry:
+        payload.type === "income"
+          ? "Receita registrada."
+          : "Despesa registrada.",
+      save_budget: "Orçamento salvo.",
+      save_card: "Cartão salvo.",
+      save_subscription: "Assinatura salva.",
+      pay_invoice: "Pagamento de fatura confirmado.",
+      save_review: "Progresso salvo.",
+      close_month: "Mês fechado. Resumo preservado.",
+    };
+    setNotice(labels[action] || "Alteração salva.");
     // Refresh failures cannot turn a confirmed payment into a second payment.
     await load();
   }
@@ -331,7 +351,9 @@ export default function FinanceWorkspace() {
   }, []);
 
   return (
-    <div className={`f-workspace ${collapsed ? "is-collapsed" : ""}`}>
+    <div
+      className={`f-workspace f-page-${page} ${collapsed ? "is-collapsed" : ""}`}
+    >
       <a className="f-skip-link" href="#finance-main">
         Ir para o conteúdo
       </a>
@@ -380,10 +402,24 @@ export default function FinanceWorkspace() {
           <span>{user?.name?.slice(0, 2).toUpperCase()}</span>
           <div>
             <strong>{user?.name || "Minha conta"}</strong>
-            <small>Espaço pessoal</small>
+            <small>
+              {currentDashboard?.is_shared
+                ? "Espaço compartilhado"
+                : "Espaço pessoal"}
+            </small>
           </div>
           <span className="f-account-dot" />
         </div>
+        <button
+          className="f-manage-spaces"
+          onClick={() => {
+            setSelector(true);
+            setMenu(false);
+          }}
+        >
+          <LayoutGrid size={17} />
+          <span>Dashboards e casal</span>
+        </button>
         <p className="f-nav-label">SEU ESPAÇO</p>
         <nav>
           {nav.map(({ id, label, icon: Icon }, i) => (
@@ -442,9 +478,13 @@ export default function FinanceWorkspace() {
                 ))}
               </select>
             ) : (
-              <span className="f-workspace-name">
+              <button
+                className="f-workspace-name"
+                onClick={() => setSelector(true)}
+              >
                 {currentDashboard?.name || "Meu painel"}
-              </span>
+                <ChevronRight size={13} />
+              </button>
             )}
             <span className="f-topbar-separator" />
             <button
@@ -518,6 +558,24 @@ export default function FinanceWorkspace() {
                 >
                   <strong>{user?.name || "Minha conta"}</strong>
                   <small>{user?.email}</small>
+                  <button
+                    onClick={() => {
+                      setProfile(false);
+                      setSelector(true);
+                    }}
+                  >
+                    <LayoutGrid size={16} />
+                    Gerenciar dashboards e convites
+                  </button>
+                  <button
+                    onClick={() => {
+                      setProfile(false);
+                      setTourOpen(true);
+                      go("dashboard");
+                    }}
+                  >
+                    Tutorial de configuração
+                  </button>
                   <button onClick={() => go("planning")}>
                     <SettingsProfileIcon />
                     Planejamento e preferências
@@ -532,79 +590,44 @@ export default function FinanceWorkspace() {
           </div>
         </header>
         <main id="finance-main" className="f-main">
-          <div className="f-page-heading">
-            <div>
-              <p className="f-eyebrow">
-                {page === "dashboard"
-                  ? "CLAREZA PARA O SEU DIA A DIA"
-                  : "CUIDE DO QUE É SEU"}
-              </p>
-              <h1>
-                {page === "dashboard"
-                  ? "Seu dinheiro, em perspectiva."
-                  : nav.find((n) => n.id === page)?.label}
-              </h1>
-              <p>{descriptions[page]}</p>
+          <div className="f-workspace-toolbar">
+            <div className="f-context-title">
+              {page !== "dashboard" && page !== "cards" && (
+                <h1>{nav.find((n) => n.id === page)?.label}</h1>
+              )}
             </div>
-            <div className="f-heading-actions">
-              <div className="f-month-picker">
-                <button
-                  aria-label="Mês anterior"
-                  onClick={() => setMonth(addMonth(month, -1))}
-                >
-                  <ChevronLeft size={16} />
-                </button>
-                <label>
-                  <CalendarDays size={15} />
-                  <input
-                    type="month"
-                    aria-label="Mês de referência"
-                    value={month}
-                    onChange={(e) => {
-                      if (/^\d{4}-\d{2}$/.test(e.target.value))
-                        setMonth(e.target.value);
-                    }}
-                  />
-                </label>
-                <button
-                  aria-label="Próximo mês"
-                  onClick={() => setMonth(addMonth(month, 1))}
-                >
-                  <ChevronRight size={16} />
-                </button>
-              </div>
+            <div className="f-toolbar-controls">
+              <PeriodPicker month={month} onChange={setMonth} />
               <button
-                className="f-icon-btn f-refresh"
+                className="f-icon-btn"
                 aria-label="Atualizar dados"
                 disabled={loading}
                 onClick={() => void load()}
               >
                 <RefreshCw size={16} className={loading ? "f-spinning" : ""} />
               </button>
-            </div>
-          </div>
-          <div className="f-quick-actions">
-            <span>
-              <Sparkles size={15} />
-              Um registro agora. Mais controle depois.
-            </span>
-            <div>
-              <button
-                className="f-received-btn"
-                onClick={() => setDialog({ kind: "entry", type: "income" })}
-                disabled={!snapshot}
-              >
-                <ArrowDownLeft size={17} />
-                Recebi
-              </button>
-              <button
-                className="f-primary-btn"
-                onClick={() => setDialog({ kind: "entry", type: "expense" })}
-                disabled={!snapshot}
-              >
-                <Plus size={17} />
-                Nova despesa
-              </button>
+              <div className="f-quick-actions">
+                <div>
+                  <button
+                    className="f-received-btn"
+                    disabled={!snapshot}
+                    onClick={() => setDialog({ kind: "entry", type: "income" })}
+                  >
+                    <ArrowDownLeft size={17} />
+                    Recebi
+                  </button>
+                  <button
+                    className="f-primary-btn"
+                    disabled={!snapshot}
+                    onClick={() =>
+                      setDialog({ kind: "entry", type: "expense" })
+                    }
+                  >
+                    <Plus size={17} />
+                    Nova despesa
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
           {notice && (
@@ -659,40 +682,6 @@ export default function FinanceWorkspace() {
           )}
           {snapshot && data && (
             <>
-              {!snapshot.entries.length && !snapshot.budgets.length && (
-                <section className="f-onboarding">
-                  <div>
-                    <span className="f-onboarding-icon">
-                      <Sparkles size={22} />
-                    </span>
-                    <div>
-                      <h2>Um começo simples. Um controle completo.</h2>
-                      <p>
-                        Configure seus limites, adicione o cartão e registre a
-                        primeira receita.
-                      </p>
-                    </div>
-                  </div>
-                  <div className="f-onboarding-steps">
-                    <button onClick={() => setDialog({ kind: "budget" })}>
-                      <span>01</span>Definir orçamento
-                      <ArrowRight size={14} />
-                    </button>
-                    <button onClick={() => setDialog({ kind: "card" })}>
-                      <span>02</span>Cadastrar cartão
-                      <ArrowRight size={14} />
-                    </button>
-                    <button
-                      onClick={() =>
-                        setDialog({ kind: "entry", type: "income" })
-                      }
-                    >
-                      <span>03</span>Registrar receita
-                      <ArrowRight size={14} />
-                    </button>
-                  </div>
-                </section>
-              )}
               {page === "dashboard" ? (
                 <FinanceOverview
                   snapshot={snapshot}
@@ -799,6 +788,9 @@ export default function FinanceWorkspace() {
           onClose={() => setDialog(null)}
           onSubmit={command}
         />
+      )}
+      {tourOpen && snapshot && (
+        <WelcomeTour onClose={closeTour} onNavigate={go} />
       )}
       {selector && <DashboardSelector onClose={() => setSelector(false)} />}
       {planningDialog && snapshot && (

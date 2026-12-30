@@ -1,10 +1,8 @@
+import WalletView from "./WalletView";
 import { useState } from "react";
 import {
   ArrowDownLeft,
   ArrowRight,
-  CheckCheck,
-  CircleAlert,
-  CreditCard,
   Download,
   Pencil,
   Plus,
@@ -14,9 +12,8 @@ import {
 } from "lucide-react";
 import type { DialogSpec } from "./FinanceDialog";
 import type { PlanningDialogSpec } from "./PlanningDialog";
-import { essentialCoverage, goalMonthlyPlan } from "./planning";
+import { goalMonthlyPlan } from "./planning";
 import {
-  cardSummary,
   budgetAmount,
   displayDate,
   goalBalance,
@@ -320,220 +317,12 @@ export default function FinanceViews({
   }
   if (page === "cards")
     return (
-      <>
-        <div className="f-metric-grid">
-          <Metric
-            label="Limite total"
-            amount={value(sumMoney(snapshot.cards, (c) => c.credit_limit))}
-            note="Crédito definido nos cartões"
-          />
-          <Metric
-            label="Limite ocupado"
-            amount={value(
-              sumMoney(
-                snapshot.cards,
-                (c) => cardSummary(snapshot, c, month).used,
-              ),
-            )}
-            note="Inclui o total das compras parceladas"
-          />
-          <Metric
-            label="Faturas em aberto no mês"
-            amount={value(
-              sumMoney(
-                snapshot.cards,
-                (c) => cardSummary(snapshot, c, month).open,
-              ),
-            )}
-            note="Pagamento parcial devolve só o valor pago"
-          />
-        </div>
-        <div className="f-section-heading">
-          <h2>Seus cartões</h2>
-          {add("Novo cartão", { kind: "card" })}
-        </div>
-        {!snapshot.cards.length ? (
-          <Panel title="Controle sem surpresas">
-            <Empty
-              title="Cadastre seu primeiro cartão"
-              text="Informe limite, fechamento e vencimento. O sistema encontra a fatura certa para cada compra."
-              action={add("Cadastrar cartão", { kind: "card" })}
-            />
-          </Panel>
-        ) : (
-          <div className="f-card-grid">
-            {snapshot.cards.map((card) => {
-              const c = cardSummary(snapshot, card, month);
-              return (
-                <section className="f-credit-panel" key={card.id}>
-                  <div
-                    className="f-card-visual"
-                    style={
-                      { "--card-accent": card.color } as React.CSSProperties
-                    }
-                  >
-                    <div>
-                      <span>{card.bank || "SEU CARTÃO"}</span>
-                      <CreditCard size={24} strokeWidth={1.3} />
-                    </div>
-                    <h3>{card.name}</h3>
-                    <div>
-                      <span>
-                        Fecha dia <strong>{card.closing_day}</strong>
-                      </span>
-                      <span>
-                        Vence dia <strong>{card.due_day}</strong>
-                      </span>
-                      <span className="f-card-chip" />
-                    </div>
-                  </div>
-                  <div className="f-card-body">
-                    <div className="f-card-invoice">
-                      <div>
-                        <span>Fatura de {monthName(month)}</span>
-                        <strong>{value(c.open)}</strong>
-                      </div>
-                      <button
-                        className="f-icon-btn"
-                        onClick={() => onDialog({ kind: "card", item: card })}
-                        aria-label={`Editar ${card.name}`}
-                      >
-                        <Pencil size={16} />
-                      </button>
-                    </div>
-                    <Progress
-                      value={(c.used / card.credit_limit) * 100}
-                      color={card.color}
-                      label={`Limite utilizado de ${card.name}`}
-                    />
-                    <div className="f-card-limits">
-                      <span>
-                        Disponível{" "}
-                        <strong
-                          className={c.available < 0 ? "f-text-danger" : ""}
-                        >
-                          {value(c.available)}
-                        </strong>
-                      </span>
-                      <span>
-                        Ocupado <strong>{value(c.used)}</strong>
-                      </span>
-                    </div>
-                    {(snapshot.card_credits || []).some(
-                      (c) => c.card_id === card.id && c.remaining > 0,
-                    ) && (
-                      <p className="f-field-note">
-                        Crédito de estorno:{" "}
-                        {value(
-                          sumMoney(
-                            (snapshot.card_credits || []).filter(
-                              (c) => c.card_id === card.id,
-                            ),
-                            (c) => c.remaining,
-                          ),
-                        )}
-                        . Abatido automaticamente em novas cobranças deste
-                        cartão.
-                      </p>
-                    )}
-                    {c.overdue > 0 && (
-                      <p className="f-card-alert">
-                        <CircleAlert size={14} />
-                        {value(c.overdue)} em atraso
-                      </p>
-                    )}
-                    {c.planned > 0 && (
-                      <p className="f-field-note">
-                        Inclui {value(c.planned)} de cobranças futuras
-                        previstas.
-                      </p>
-                    )}
-                    <p className="f-field-note">
-                      {card.budget_id
-                        ? `Teto vinculado: ${snapshot.budgets.find((b) => b.id === card.budget_id)?.name}`
-                        : "Vincule um orçamento para definir seu teto pessoal."}
-                    </p>
-                    <button
-                      className="f-primary-btn"
-                      disabled={c.payable <= 0}
-                      onClick={() =>
-                        onDialog({
-                          kind: "invoice",
-                          card,
-                          amount: c.payable,
-                          month,
-                        })
-                      }
-                    >
-                      {c.payable > 0
-                        ? "Pagar fatura ou parte dela"
-                        : "Nenhum valor a pagar"}
-                      <ArrowRight size={15} />
-                    </button>
-                    <details className="f-details">
-                      <summary>
-                        Compras desta fatura <span>{c.invoiceRows.length}</span>
-                      </summary>
-                      {c.invoiceRows.length ? (
-                        <div className="f-invoice-items">
-                          {c.invoiceRows.map((row) => (
-                            <div key={row.id}>
-                              <span>
-                                {row.entry.description}
-                                <small>
-                                  {row.entry.installments > 1
-                                    ? `${row.installment}/${row.entry.installments} · `
-                                    : ""}
-                                  {displayDate(row.entry.date)}
-                                  {row.open === 0 ? " · pago" : ""}
-                                </small>
-                              </span>
-                              <strong>{value(row.amount)}</strong>
-                            </div>
-                          ))}
-                        </div>
-                      ) : (
-                        <p className="f-field-note">
-                          Nenhuma compra vence neste mês.
-                        </p>
-                      )}
-                    </details>
-                  </div>
-                </section>
-              );
-            })}
-          </div>
-        )}
-        <Panel
-          title="Histórico de pagamentos"
-          subtitle="Os pagamentos quitam compras; não geram uma segunda despesa."
-        >
-          {snapshot.payments.filter(
-            (p) => p.kind === "invoice" && monthOf(p.paid_on) === month,
-          ).length ? (
-            <div className="f-payment-history">
-              {snapshot.payments
-                .filter(
-                  (p) => p.kind === "invoice" && monthOf(p.paid_on) === month,
-                )
-                .map((p) => (
-                  <div key={p.id}>
-                    <CheckCheck size={17} />
-                    <span>
-                      {snapshot.cards.find((c) => c.id === p.card_id)?.name}
-                      <small>{displayDate(p.paid_on)}</small>
-                    </span>
-                    <strong>{value(p.amount)}</strong>
-                  </div>
-                ))}
-            </div>
-          ) : (
-            <p className="f-field-note">
-              Os pagamentos confirmados de fatura aparecerão aqui.
-            </p>
-          )}
-        </Panel>
-      </>
+      <WalletView
+        snapshot={snapshot}
+        month={month}
+        format={value}
+        onDialog={onDialog}
+      />
     );
   if (page === "budgets")
     return (
@@ -650,31 +439,6 @@ export default function FinanceViews({
           {add("Nova meta", { kind: "goal" })}
         </div>
         <div className="f-goal-grid">
-          <Panel
-            title="Sua reserva de emergência"
-            subtitle="Cobertura estimada dos gastos essenciais"
-          >
-            <div className="f-goal-value">
-              <strong>
-                {essentialCoverage(snapshot).months === null
-                  ? "Defina sua base"
-                  : `${essentialCoverage(snapshot).months!.toFixed(1)} meses`}
-              </strong>
-              <span>
-                Meta de {essentialCoverage(snapshot).targetMonths} meses ·{" "}
-                {value(essentialCoverage(snapshot).target)}
-              </span>
-            </div>
-            <p className="f-field-note">
-              {essentialCoverage(snapshot).manual
-                ? "Base mensal configurada"
-                : `Média dos ${essentialCoverage(snapshot).historyMonths} meses com gastos essenciais registrados`}
-              : {value(essentialCoverage(snapshot).monthly)}. Marque orçamentos
-              essenciais ou configure a base no Planejamento.
-            </p>
-            {!snapshot.goals.some((g) => g.kind === "emergency") &&
-              add("Criar reserva", { kind: "goal", initialKind: "emergency" })}
-          </Panel>
           {snapshot.goals.map((g) => {
             const balance = goalBalance(snapshot, g);
             return (

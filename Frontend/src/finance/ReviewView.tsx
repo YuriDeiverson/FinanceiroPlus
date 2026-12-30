@@ -10,7 +10,7 @@ import {
   RotateCcw,
   Wallet,
 } from "lucide-react";
-import { addDays, accountBalance, financialForecast } from "./planning";
+import { addDays, financialForecast } from "./planning";
 import {
   displayDate,
   monthName,
@@ -44,7 +44,7 @@ const steps = [
   {
     id: "accounts",
     title: "Conferir saldos reais",
-    text: "Compare as contas do sistema com o banco e a carteira. Registre diferenças com motivo.",
+    text: "Confira se o saldo disponível corresponde às receitas e despesas que você registrou.",
   },
   {
     id: "payments",
@@ -88,9 +88,46 @@ const names: Record<string, string> = {
   save_settings: "Premissas atualizadas",
 };
 export default function ReviewView(props: Props) {
-  const [tab, setTab] = useState("monthly");
+  const [tab, setTab] = useState("start");
+  if (tab === "start")
+    return (
+      <section className="n-review-start">
+        <span className="f-eyebrow">NO SEU RITMO</span>
+        <h2>
+          Um mês conferido.
+          <br />
+          Um próximo passo claro.
+        </h2>
+        <p>
+          Aqui você confere pagamentos e guarda um resumo do mês. Isso não paga
+          contas nem movimenta seu dinheiro.
+        </p>
+        <button className="f-primary-btn" onClick={() => setTab("monthly")}>
+          Conferir e fechar o mês
+          <ArrowRight size={16} />
+        </button>
+        <button className="n-review-link" onClick={() => setTab("history")}>
+          <History size={20} />
+          <span>
+            <strong>Ver alterações e corrigir registros</strong>
+            <small>Histórico, estornos e pagamentos confirmados</small>
+          </span>
+          <ArrowRight size={16} />
+        </button>
+        <button className="f-text-btn" onClick={() => setTab("weekly")}>
+          Prefiro uma revisão semanal rápida
+        </button>
+      </section>
+    );
   return (
     <>
+      <button
+        className="f-text-btn n-review-back"
+        onClick={() => setTab("start")}
+      >
+        <ArrowLeft size={15} />
+        Voltar às opções
+      </button>
       <div className="f-planning-tabs" role="tablist" aria-label="Revisões">
         <button
           role="tab"
@@ -287,25 +324,20 @@ function ReviewWizard({
               </div>
             )}
             {step === 1 && (
-              <div className="f-review-accounts">
-                {s.accounts?.map((a) => (
-                  <div key={a.id}>
-                    <span>
-                      <strong>{a.name}</strong>
-                      <small>
-                        Saldo registrado: {value(accountBalance(s, a.id))}
-                      </small>
-                    </span>
-                    <button
-                      className="f-text-btn"
-                      onClick={() =>
-                        onDialog({ kind: "reconcile", account: a })
-                      }
-                    >
-                      Conferir saldo
-                    </button>
-                  </div>
-                ))}
+              <div className="f-review-context">
+                <p>
+                  Saldo disponível: <strong>{value(data.available)}</strong>
+                </p>
+                <p className="f-field-note">
+                  Se faltar algum valor, confira suas receitas e pagamentos
+                  antes de continuar.
+                </p>
+                <button
+                  className="f-secondary-btn"
+                  onClick={() => onNavigate("income")}
+                >
+                  Conferir receitas
+                </button>
               </div>
             )}
             {step === 2 && (

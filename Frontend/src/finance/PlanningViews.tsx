@@ -1,32 +1,17 @@
+import ForecastSummary from "./ForecastSummary";
 import { useMemo, useState } from "react";
 import {
   ArrowRight,
-  CalendarDays,
   CircleAlert,
-  Calculator,
-  Check,
   Pencil,
   Plus,
   Settings2,
-  ShieldCheck,
   Sparkles,
   Wallet,
 } from "lucide-react";
 import {
-  Area,
-  AreaChart,
-  CartesianGrid,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
-import {
   budgetComparison,
-  financialForecast,
-  settingsOf,
   simulatePurchase,
-  spendingMargin,
   type PurchaseSimulation,
 } from "./planning";
 import {
@@ -39,7 +24,7 @@ import {
 } from "./model";
 import type { PlanningDialogSpec } from "./PlanningDialog";
 import type { DialogSpec } from "./FinanceDialog";
-import { Empty, Metric, Panel, Progress } from "./ui";
+import { Empty, Panel, Progress } from "./ui";
 
 interface Props {
   snapshot: Snapshot;
@@ -55,15 +40,8 @@ export default function PlanningViews({
   onDialog,
   onEntry,
 }: Props) {
-  const [tab, setTab] = useState("forecast"),
-    [includeVariableIncome, setIncludeVariableIncome] = useState(false);
-  const forecast = useMemo(
-    () => financialForecast(s, { estimatedIncome: includeVariableIncome }),
-    [s, includeVariableIncome],
-  );
-  const margin = spendingMargin(s),
-    settings = settingsOf(s),
-    comparison = budgetComparison(s, month);
+  const [tab, setTab] = useState("forecast");
+  const comparison = budgetComparison(s, month);
   const [purchase, setPurchase] = useState<PurchaseSimulation>({
     description: "",
     amount: 0,
@@ -109,233 +87,12 @@ export default function PlanningViews({
         ))}
       </div>
       {tab === "forecast" && (
-        <>
-          <section className="f-margin-card">
-            <div>
-              <p className="f-eyebrow">MARGEM ESTIMADA PARA NOVOS GASTOS</p>
-              <h2>{value(margin.amount)}</h2>
-              <p>
-                {margin.next
-                  ? `Até o recebimento previsto em ${displayDate(margin.next)}`
-                  : "Sem próximo recebimento regular informado: horizonte de 30 dias."}
-              </p>
-            </div>
-            <div>
-              <button
-                className="f-secondary-btn"
-                onClick={() => onDialog({ kind: "settings" })}
-              >
-                <Settings2 size={15} />
-                Ajustar premissas
-              </button>
-              <button
-                className="f-primary-btn"
-                onClick={() => setTab("simulator")}
-              >
-                <Calculator size={15} />
-                Testar uma compra
-              </button>
-            </div>
-          </section>
-          <div className="f-metric-grid">
-            <Metric
-              label="Referência diária"
-              amount={value(margin.daily)}
-              note={`Distribuição da margem em ${margin.days} dia(s); não é uma meta de consumo.`}
-            />
-            <Metric
-              label="Contas antes do próximo recebimento"
-              amount={value(margin.commitments)}
-              note="Inclui vencimentos em atraso e parcelas já assumidas."
-            />
-            <Metric
-              label="Planos preservados no período"
-              amount={value(margin.variable + margin.goals + margin.buffer)}
-              note="Tetos ainda não usados, metas e margem de segurança."
-            />
-          </div>
-          <Panel
-            title="Como a margem foi calculada"
-            subtitle="Estimativa conservadora. Limite do cartão e reservas não são renda."
-          >
-            <div className="f-assumption-grid">
-              <span>
-                <Check size={15} />
-                Compromissos registrados: {value(margin.commitments)}
-              </span>
-              <span>
-                <Check size={15} />
-                Uso dos tetos:{" "}
-                {settings.include_budget_buffer
-                  ? value(margin.variable)
-                  : "Desativado"}
-              </span>
-              <span>
-                <Check size={15} />
-                Aportes planejados:{" "}
-                {settings.preserve_goals ? value(margin.goals) : "Desativados"}
-              </span>
-              <span>
-                <ShieldCheck size={15} />
-                Proteção adicional: {value(margin.buffer)}
-              </span>
-            </div>
-            <p className="f-field-note">
-              É usada a menor sobra diária antes do recebimento, não apenas o
-              saldo do último dia. Receitas variáveis e gastos não cadastrados
-              podem mudar o resultado.{" "}
-              {margin.fallback
-                ? "Cadastre uma previsão de salário para definir o próximo recebimento."
-                : "O recebimento só entra no saldo real depois de confirmado."}
-            </p>
-          </Panel>
-          <Panel
-            title="Seus próximos três meses"
-            subtitle="Mês atual e dois seguintes · valores previstos separados de pagamentos reais"
-            action={
-              <label className="f-checkbox">
-                <input
-                  type="checkbox"
-                  checked={includeVariableIncome}
-                  onChange={(e) => setIncludeVariableIncome(e.target.checked)}
-                />
-                Incluir receitas variáveis previstas
-              </label>
-            }
-          >
-            <div className="f-forecast-chart">
-              <ResponsiveContainer width="100%" height={210} minWidth={0}>
-                <AreaChart
-                  data={forecast.months.map((m) => ({
-                    name: monthName(m.month),
-                    Saldo: m.ending,
-                  }))}
-                  margin={{ left: 0, right: 15, top: 12, bottom: 0 }}
-                >
-                  <CartesianGrid
-                    vertical={false}
-                    stroke="var(--f-line)"
-                    strokeDasharray="3 5"
-                  />
-                  <XAxis
-                    dataKey="name"
-                    tick={{ fontSize: 10, fill: "var(--f-muted)" }}
-                    axisLine={false}
-                    tickLine={false}
-                  />
-                  <YAxis
-                    width={50}
-                    tickFormatter={(n) =>
-                      value(0) === "••••"
-                        ? "••"
-                        : new Intl.NumberFormat("pt-BR", {
-                            notation: "compact",
-                          }).format(Number(n))
-                    }
-                    tick={{ fontSize: 10, fill: "var(--f-muted)" }}
-                    axisLine={false}
-                    tickLine={false}
-                  />
-                  <Tooltip
-                    formatter={(n) => value(Number(n))}
-                    contentStyle={{
-                      background: "var(--f-card)",
-                      border: "1px solid var(--f-line)",
-                      borderRadius: 10,
-                      color: "var(--f-text)",
-                    }}
-                  />
-                  <Area
-                    dataKey="Saldo"
-                    stroke="var(--f-accent)"
-                    fill="var(--f-accent-soft)"
-                    strokeWidth={2}
-                    isAnimationActive={false}
-                  />
-                </AreaChart>
-              </ResponsiveContainer>
-            </div>
-            <div className="f-projection-grid">
-              {forecast.months.map((m) => (
-                <article key={m.month}>
-                  <h3>{monthName(m.month)}</h3>
-                  <dl>
-                    <div>
-                      <dt>Entradas previstas liberadas</dt>
-                      <dd>{value(m.income)}</dd>
-                    </div>
-                    <div>
-                      <dt>Compromissos ainda abertos</dt>
-                      <dd>{value(m.commitments)}</dd>
-                    </div>
-                    <div>
-                      <dt>Uso estimado dos tetos</dt>
-                      <dd>{value(m.variable)}</dd>
-                    </div>
-                    <div>
-                      <dt>Aportes planejados</dt>
-                      <dd>{value(m.goals)}</dd>
-                    </div>
-                  </dl>
-                  <div
-                    className={`f-projection-ending ${m.ending < 0 ? "f-text-danger" : ""}`}
-                  >
-                    <span>Sobra ao fim do período</span>
-                    <strong>{value(m.ending)}</strong>
-                  </div>
-                  <small>Menor saldo diário: {value(m.minimum)}</small>
-                </article>
-              ))}
-            </div>
-            {forecast.critical && (
-              <div className="f-inline-info f-plan-warning">
-                <CircleAlert size={17} />
-                <span>
-                  A projeção fica negativa em{" "}
-                  <strong>{displayDate(forecast.critical.date)}</strong>. Revise
-                  as premissas antes de assumir outro compromisso.
-                </span>
-              </div>
-            )}
-          </Panel>
-          <Panel
-            title="O que entra na previsão"
-            subtitle="Confirmado = compromisso registrado. Estimado = planejamento, sem movimentação automática."
-          >
-            <div className="f-planning-events">
-              {forecast.events.slice(0, 18).map((e) => (
-                <div key={e.id}>
-                  <CalendarDays size={15} />
-                  <span>
-                    <strong>{e.label}</strong>
-                    <small>
-                      {displayDate(e.date)} ·{" "}
-                      {e.estimated ? "Estimado" : "Registrado"}
-                    </small>
-                  </span>
-                  <strong className={e.amount < 0 ? "" : "f-text-green"}>
-                    {value(e.amount)}
-                  </strong>
-                </div>
-              ))}
-            </div>
-            {!forecast.events.length && (
-              <Empty
-                title="Seu planejamento começa com uma previsão"
-                text="Cadastre o próximo salário e os compromissos conhecidos para enxergar a margem com mais clareza."
-                action={
-                  <button
-                    className="f-primary-btn"
-                    onClick={() => onDialog({ kind: "income_plan" })}
-                  >
-                    <Plus size={15} />
-                    Prever recebimento
-                  </button>
-                }
-              />
-            )}
-          </Panel>
-        </>
+        <ForecastSummary
+          snapshot={s}
+          format={value}
+          onSettings={() => onDialog({ kind: "settings" })}
+          onSimulate={() => setTab("simulator")}
+        />
       )}
       {tab === "simulator" && (
         <div className="f-simulator-grid">
