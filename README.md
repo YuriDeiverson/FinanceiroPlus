@@ -4,7 +4,9 @@ Controle financeiro pessoal mobile-first com PWA, dashboard, cartões, parcelame
 
 **Versão 3:** leia [PLANEJAMENTO_V3.md](PLANEJAMENTO_V3.md) para ativar as oito melhorias, contas e conciliação, estornos com histórico e fechamento mensal guiado. O guia também explica como os valores são calculados e os limites da implementação.
 
-No Supabase, aplique as migrações **001 e 002, nesta ordem**. Quem já tem a v2 aplica somente a 002. Configure a chave administrativa exclusivamente no backend e publique frontend e backend juntos. Execute testes e builds nas duas pastas. Não rode a 001 isoladamente sobre uma instalação v3.
+No Supabase, aplique as migrações **001, 002 e 003, nesta ordem**. Quem já tem a v3 aplica somente a 003, que corrige o cancelamento de receitas futuras ainda não recebidas e respeita o orçamento explicitamente escolhido na compra com cartão. A migração preserva registros e permissões. Configure a chave administrativa exclusivamente no backend e publique frontend e backend juntos. Execute testes e builds nas duas pastas. Não rode a 001 isoladamente sobre uma instalação v3.
+
+O calendário da Visão geral aceita data inicial e final, incluindo ambas, com atalhos para este mês e mês passado. Gráficos de fluxo de caixa, distribuição de despesas, receitas, despesas e exportação seguem o intervalo. Saldo e reservas continuam acumulados; faturas, orçamentos e fechamento conservam o ciclo mensal, usando o mês da data final. A categoria descreve o gasto; o orçamento determina qual teto ele consome. Uma despesa tem um orçamento, e a escolha explícita substitui o padrão do cartão sem duplicar valores.
 
 Os registros financeiros legados ficam fora dos cálculos; login e painéis são mantidos. A nova experiência usa a API `/api/finance`. Use o web/PWA; o app Expo continua legado. A documentação do núcleo de faturas e lançamentos está em [ECOSSISTEMA_FINANCEIRO.md](ECOSSISTEMA_FINANCEIRO.md), complementada pelo guia v3.
 

@@ -1,3 +1,4 @@
+import {inRange,monthRange,type DateRange} from "./period";
 import WalletView from "./WalletView";
 import { useState } from "react";
 import {
@@ -32,6 +33,7 @@ interface Props {
   page: Page;
   snapshot: Snapshot;
   month: string;
+  range?:DateRange;
   format: (n: number) => string;
   onDialog: (spec: DialogSpec) => void;
   onPay: (row: ChargeRow) => void;
@@ -44,6 +46,7 @@ export default function FinanceViews({
   page,
   snapshot,
   month,
+  range=monthRange(month),
   format: value,
   onDialog,
   onPay,
@@ -54,7 +57,7 @@ export default function FinanceViews({
   const [search, setSearch] = useState("");
   const [view, setView] = useState("month");
   const [visible, setVisible] = useState(20);
-  const data = overview(snapshot, month);
+  const data = overview(snapshot, month, page === "income" || page === "expenses" ? range : undefined);
   const activeSubscriptions = snapshot.subscriptions.filter(
     (s) =>
       s.active &&
@@ -85,7 +88,7 @@ export default function FinanceViews({
     const rows = snapshot.entries.filter(
       (e) =>
         e.type === "income" &&
-        monthOf(e.received_on || e.date) === month &&
+        inRange(e.received_on || e.date,range) &&
         `${e.description} ${e.category}`
           .toLowerCase()
           .includes(search.toLowerCase()),
@@ -94,7 +97,7 @@ export default function FinanceViews({
       <>
         <div className="f-metric-grid">
           <Metric
-            label="Receitas do mês"
+            label="Receitas do período"
             amount={value(
               sumMoney(
                 rows.filter(
@@ -233,10 +236,10 @@ export default function FinanceViews({
         view === "overdue"
           ? r.overdue
           : view === "future"
-            ? monthOf(r.due_date) > month
+            ? r.due_date > range.end
             : view === "all"
               ? true
-              : monthOf(r.due_date) === month,
+              : inRange(r.due_date,range),
       )
       .filter((r) =>
         `${r.entry.description} ${r.entry.category}`
@@ -248,12 +251,12 @@ export default function FinanceViews({
       <>
         <div className="f-metric-grid">
           <Metric
-            label="Compromissos do mês"
+            label="Compromissos do período"
             amount={value(data.expenses)}
             note="Parcelas e despesas por vencimento"
           />
           <Metric
-            label="Ainda falta pagar no mês"
+            label="Ainda falta pagar no período"
             amount={value(sumMoney(data.current, (r) => r.open))}
             note="Confirmação somente após pagamento"
           />
@@ -290,7 +293,7 @@ export default function FinanceViews({
                 setVisible(20);
               }}
             >
-              <option value="month">Neste mês</option>
+              <option value="month">No período</option>
               <option value="overdue">Em atraso</option>
               <option value="future">Meses seguintes</option>
               <option value="all">Todos os compromissos</option>

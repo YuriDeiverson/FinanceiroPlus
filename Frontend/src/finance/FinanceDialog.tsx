@@ -1,3 +1,4 @@
+import {bankColor} from "./bankColors";
 import {
   cloneElement,
   isValidElement,
@@ -193,7 +194,7 @@ export default function FinanceDialog({
     release: "Liberar dinheiro reservado",
     goal_move: "Movimentar sua meta",
   };
-  const budgets = snapshot.budgets.filter((b) => b.kind === "regular");
+  const budgets = snapshot.budgets.filter((b) => method === "credit" || b.kind === "regular");
   const defaultBudget =
     prefill?.budget_id ||
     snapshot.budgets.find(
@@ -259,7 +260,7 @@ export default function FinanceDialog({
           closing_day: val("closing_day"),
           due_day: val("due_day"),
           budget_id: str("budget_id") || null,
-          color: str("color"),
+          color: str("color")==="bank"?bankColor(str("bank"),str("name")):str("color"),
         };
         break;
       case "budget":
@@ -390,8 +391,8 @@ export default function FinanceDialog({
   }
 
   const budgetSelect = (current?: string | null) => (
-    <select name="budget_id" defaultValue={current || defaultBudget}>
-      <option value="">Sem orçamento</option>
+    <select key={`${method}:${cardId}`} name="budget_id" defaultValue={prefill?.budget_id || current || defaultBudget}>
+      <option value="">{method === "credit" && card?.budget_id ? "Usar padrão do cartão" : "Sem orçamento"}</option>
       {budgets.map((b) => (
         <option key={b.id} value={b.id}>
           {b.name}
@@ -450,7 +451,7 @@ export default function FinanceDialog({
   );
   const colorSelect = (value?: string) => (
     <Field label="Cor">
-      <select name="color" defaultValue={value || colors[0]}>
+      <select name="color" defaultValue={spec.kind==="card"?"bank":value || colors[0]}>{spec.kind==="card"&&<option value="bank">Cor do banco (automática)</option>}
         {colors.map((c, i) => (
           <option key={c} value={c}>
             {["Violeta", "Verde", "Dourado", "Rosa", "Azul", "Cinza"][i]}
@@ -562,20 +563,15 @@ export default function FinanceDialog({
                 {expense && (
                   <>
                     {methodSelect}
-                    {method === "credit" ? (
-                      cardSelect
-                    ) : (
-                      <Field label="Orçamento">{budgetSelect()}</Field>
-                    )}
+                    {method === "credit" && cardSelect}
+                    <Field label="Orçamento">{budgetSelect(method === "credit" ? card?.budget_id : undefined)}</Field>
+                    <p className="f-field-note f-wide">Categoria é a natureza do gasto (Alimentação). Orçamento é o teto escolhido (Feira). No cartão, a escolha substitui o orçamento padrão deste lançamento.</p>
                     {method === "credit" && (
                       <div className="f-inline-info f-wide">
                         <Info size={16} />
                         <span>
                           Primeira fatura:{" "}
                           <strong>{due.split("-").reverse().join("/")}</strong>
-                          {card?.budget_id
-                            ? ` · orçamento ${snapshot.budgets.find((b) => b.id === card.budget_id)?.name}`
-                            : " · configure um teto no cadastro do cartão"}
                           . Compras no dia do fechamento entram no próximo
                           ciclo.
                         </span>
@@ -607,9 +603,7 @@ export default function FinanceDialog({
                             />
                           </Field>
                         )}
-                        {method === "credit" && !card?.budget_id && (
-                          <Field label="Orçamento">{budgetSelect()}</Field>
-                        )}
+
                         {Number(installments) > 1 && (
                           <p className="f-field-note f-wide">
                             Total {money(Number(amount.replace(",", ".")) || 0)}{" "}
@@ -767,7 +761,7 @@ export default function FinanceDialog({
                 <input
                   name="name"
                   defaultValue={spec.item?.name}
-                  placeholder="Ex.: mercado, lazer, cartões"
+                  placeholder="Ex.: Feira, Alimentação, Viagens ou Cartões"
                   required
                   maxLength={100}
                 />
@@ -795,6 +789,7 @@ export default function FinanceDialog({
                   <option value="card">Gastos com cartões</option>
                 </select>
               </Field>
+              <p className="f-field-note f-wide">Crie quantos orçamentos precisar: Feira, Restaurantes, Transporte ou Viagens. O nome é livre; a aplicação define apenas se este teto também será sugerido no cadastro dos cartões.</p>
               {colorSelect(spec.item?.color)}
               <Field label="Válido a partir de">
                 <input

@@ -621,7 +621,7 @@ export function simulatePurchase(s: Snapshot, purchase: PurchaseSimulation) {
     received: true,
     income_available: 0,
     installments: n,
-    budget_id: card?.budget_id || purchase.budget_id || null,
+    budget_id: purchase.budget_id || card?.budget_id || null,
     card_id: card?.id || null,
     first_due_date: due,
     reserve_goal_id: null,

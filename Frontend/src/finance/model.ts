@@ -285,9 +285,10 @@ export function cardSummary(snapshot: Snapshot, card: Card, month: string) {
   };
 }
 
-export function overview(snapshot: Snapshot, month: string) {
+export function overview(snapshot: Snapshot, month: string, range?:{start:string;end:string}) {
+  const matches=(date:string)=>range?date.slice(0,10)>=range.start&&date.slice(0,10)<=range.end:monthOf(date)===month;
   const rows = chargeRows(snapshot);
-  const current = rows.filter((c) => monthOf(c.due_date) === month);
+  const current = rows.filter((c) => matches(c.due_date));
   const received = snapshot.entries.filter(
     (e) =>
       e.type === "income" &&
@@ -309,7 +310,7 @@ export function overview(snapshot: Snapshot, month: string) {
   const reserved =
     snapshot.balances?.reserved ??
     sumMoney(received, (e) => e.amount - e.income_available) + manualGoals;
-  const horizon = `${month}-31`;
+  const horizon = range?.end || `${month}-31`;
   const pending = sumMoney(
     rows.filter((c) => c.due_date <= horizon),
     (c) => c.open,
@@ -331,7 +332,7 @@ export function overview(snapshot: Snapshot, month: string) {
         e.type === "income" &&
         !e.cancelled &&
         e.received &&
-        monthOf(e.received_on || e.date) === month,
+        matches(e.received_on || e.date),
     ),
     (e) => e.amount,
   );

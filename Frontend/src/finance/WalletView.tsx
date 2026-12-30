@@ -1,3 +1,4 @@
+import {bankColor} from "./bankColors";
 import { useState, type CSSProperties } from "react";
 import { ArrowRight, CreditCard, Pencil, Plus, Wifi } from "lucide-react";
 import {
@@ -69,7 +70,7 @@ export default function WalletView({
             <div
               className="f-wallet-card"
               style={
-                { "--wallet-color": card.color || "#7164ed" } as CSSProperties
+                { "--wallet-color": bankColor(card.bank,card.name,card.color) } as CSSProperties
               }
             >
               <div className="f-wallet-card-top">
@@ -101,7 +102,7 @@ export default function WalletView({
                 aria-pressed={c.id === card.id}
                 onClick={() => setSelected(c.id)}
               >
-                <i style={{ background: c.color }} />
+                <i style={{ background: bankColor(c.bank,c.name,c.color) }} />
                 {c.name}
               </button>
             ))}

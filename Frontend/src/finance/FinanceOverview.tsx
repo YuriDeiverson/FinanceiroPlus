@@ -1,3 +1,4 @@
+import {inRange,rangeFlow,rangeLabel,type DateRange} from "./period";
 import {
   ArrowRight,
   LayoutGrid,
@@ -19,8 +20,8 @@ import {
 } from "recharts";
 import type { DialogSpec } from "./FinanceDialog";
 import {
-  addMonth,
   budgetAmount,
+  monthName,
   monthOf,
   overview,
   sumMoney,
@@ -42,6 +43,7 @@ const colors = [
 interface Props {
   snapshot: Snapshot;
   month: string;
+  range:DateRange;
   format: (n: number) => string;
   onNavigate: (page: Page) => void;
   onDialog: (dialog: DialogSpec) => void;
@@ -51,55 +53,15 @@ interface Props {
 export default function FinanceOverview({
   snapshot,
   month,
+  range,
   format: value,
   onNavigate: go,
   onDialog,
   onPay,
 }: Props) {
-  const data = overview(snapshot, month);
+  const data = overview(snapshot, month,range);
   const margin = spendingMargin(snapshot);
-  const flow = Array.from({ length: 6 }, (_, i) => addMonth(month, i - 5)).map(
-    (m) => ({
-      name: new Date(`${m}-15T12:00:00`).toLocaleDateString("pt-BR", {
-        month: "short",
-      }),
-      Receitas: snapshot.movements
-        ? sumMoney(
-            snapshot.movements.filter(
-              (movement) =>
-                ["income", "income_cancellation"].includes(movement.kind) &&
-                monthOf(movement.date) === m,
-            ),
-            (movement) => movement.amount,
-          )
-        : sumMoney(
-            snapshot.entries.filter(
-              (e) =>
-                e.type === "income" &&
-                !e.cancelled &&
-                e.received &&
-                monthOf(e.received_on || e.date) === m,
-            ),
-            (e) => e.amount,
-          ),
-      Saídas: snapshot.movements
-        ? -sumMoney(
-            snapshot.movements.filter(
-              (movement) =>
-                ["expense", "invoice", "refund", "payment_reversal"].includes(
-                  movement.kind,
-                ) && monthOf(movement.date) === m,
-            ),
-            (movement) => movement.amount,
-          )
-        : sumMoney(
-            snapshot.payments.filter(
-              (p) => p.kind !== "card_credit" && monthOf(p.paid_on) === m,
-            ),
-            (p) => p.amount,
-          ),
-    }),
-  );
+  const flow=rangeFlow(snapshot,range);
   const ranked =
     data.ranked.length > 6
       ? [
@@ -111,7 +73,7 @@ export default function FinanceOverview({
         ]
       : data.ranked;
   const upcoming = data.rows
-    .filter((r) => r.open > 0 && (r.overdue || monthOf(r.due_date) === month))
+    .filter((r) => r.open > 0 && inRange(r.due_date,range))
     .sort((a, b) => a.due_date.localeCompare(b.due_date))
     .slice(0, 5);
   const tooltip = {
@@ -151,14 +113,14 @@ export default function FinanceOverview({
             <strong>{value(data.reserved)}</strong>
           </div>
           <div>
-            <span>Compromissos do mês</span>
+            <span>Compromissos no período</span>
             <strong>{value(data.expenses)}</strong>
           </div>
           <div className={data.projected < 0 ? "f-negative" : ""}>
             <span>
-              Sobra prevista até o mês{" "}
+              Sobra prevista até {range.end.split("-").reverse().join("/")}{" "}
               <span
-                title="Disponível hoje + receitas liberadas previstas − tudo que ainda falta pagar até o fim do mês selecionado. Reservas não entram automaticamente."
+                title="Disponível hoje + receitas liberadas previstas − tudo que ainda falta pagar até a data final escolhida, incluindo pendências anteriores. Reservas não entram automaticamente."
                 className="f-info-hint"
               >
                 ?
@@ -171,7 +133,7 @@ export default function FinanceOverview({
       <div className="f-dashboard-grid">
         <Panel
           title="Entradas e saídas"
-          subtitle="Recebimentos e pagamentos reais · últimos 6 meses"
+          subtitle={`Recebimentos e pagamentos reais · ${rangeLabel(range)}`}
           className="f-flow-panel"
           action={<span className="f-small-label">EM R$</span>}
         >
@@ -256,7 +218,7 @@ export default function FinanceOverview({
         </Panel>
         <Panel
           title="Para onde vai o dinheiro"
-          subtitle="Categorias por mês de vencimento"
+          subtitle="Categorias por vencimento no período selecionado"
           className="f-category-panel"
         >
           {ranked.length ? (
@@ -306,7 +268,7 @@ export default function FinanceOverview({
           ) : (
             <Empty
               title="Seu mapa de gastos começa aqui"
-              text="Registre uma despesa para descobrir quais categorias pesam mais no mês."
+              text="Registre uma despesa para descobrir quais categorias pesam mais no período."
             />
           )}
         </Panel>
@@ -334,7 +296,7 @@ export default function FinanceOverview({
           />
         </Panel>
         <Panel
-          title="Maiores gastos do mês"
+          title="Maiores gastos do período"
           subtitle="O que mais comprometeu seu orçamento"
           className="f-biggest-panel"
         >
@@ -361,7 +323,7 @@ export default function FinanceOverview({
             </div>
           ) : (
             <Empty
-              title="Sem compromissos neste mês"
+              title="Sem compromissos neste período"
               text="Compras no cartão aparecerão no mês da fatura, conforme o fechamento."
             />
           )}
@@ -369,7 +331,7 @@ export default function FinanceOverview({
       </div>
       <div className="f-bottom-grid">
         <Panel
-          title="Seus limites de gasto"
+          title={`Seus limites · ${monthName(month)}`}
           subtitle="Orçamento é planejamento, não saldo bancário"
           action={
             <button className="f-text-btn" onClick={() => go("budgets")}>
@@ -382,7 +344,7 @@ export default function FinanceOverview({
             <div className="f-budget-preview">
               {snapshot.budgets.slice(0, 4).map((b) => {
                 const spent = sumMoney(
-                  data.current.filter((c) => c.entry.budget_id === b.id),
+                  data.rows.filter((c) => c.entry.budget_id === b.id && monthOf(c.due_date) === month),
                   (c) => c.amount,
                 );
                 return (

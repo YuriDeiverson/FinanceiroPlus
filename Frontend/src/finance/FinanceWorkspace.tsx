@@ -1,3 +1,4 @@
+import {monthRange,inRange,type DateRange} from "./period";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowDownLeft,
@@ -58,6 +59,7 @@ import "./planning.css";
 import "./refresh.css";
 import "./calm.css";
 import "./sidebar.css";
+import "./depth.css";
 import WelcomeTour from "./WelcomeTour";
 import PeriodPicker from "./PeriodPicker";
 
@@ -81,7 +83,7 @@ function stored(key: string) {
 }
 
 export default function FinanceWorkspace() {
-  const { user, logout, currentDashboard, dashboards, switchDashboard } =
+  const { user, logout, currentDashboard } =
     useAuth();
   const { isDark, toggleTheme } = useTheme();
   const [tourOpen, setTourOpen] = useState(false);
@@ -110,6 +112,8 @@ export default function FinanceWorkspace() {
     const n = new Date();
     return `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, "0")}`;
   });
+  const [range,setRangeState]=useState<DateRange>(()=>monthRange(month));
+  function setRange(next:DateRange){setRangeState(next);setMonth(monthOf(next.end));}
   const [collapsed, setCollapsed] = useState(() =>
     stored("finance-sidebar-collapsed"),
   );
@@ -218,8 +222,8 @@ export default function FinanceWorkspace() {
     return () => clearTimeout(timer);
   }, [notice]);
   const data = useMemo(
-    () => (snapshot ? overview(snapshot, month) : null),
-    [snapshot, month],
+    () => (snapshot ? overview(snapshot, month, range) : null),
+    [snapshot, month, range],
   );
   const go = (next: Page) => {
     setPage(next);
@@ -287,7 +291,7 @@ export default function FinanceWorkspace() {
         "Pendente",
       ],
       ...chargeRows(snapshot)
-        .filter((r) => monthOf(r.due_date) === month)
+        .filter((r) => inRange(r.due_date,range))
         .map((r) => [
           r.due_date,
           r.entry.description,
@@ -466,27 +470,6 @@ export default function FinanceWorkspace() {
             </span>
           </div>
           <div className="f-topbar-actions">
-            {dashboards.length > 1 ? (
-              <select
-                aria-label="Selecionar painel"
-                value={currentDashboard?.id}
-                onChange={(e) => void switchDashboard(e.target.value)}
-              >
-                {dashboards.map((d) => (
-                  <option key={d.id} value={d.id}>
-                    {d.name}
-                  </option>
-                ))}
-              </select>
-            ) : (
-              <button
-                className="f-workspace-name"
-                onClick={() => setSelector(true)}
-              >
-                {currentDashboard?.name || "Meu painel"}
-                <ChevronRight size={13} />
-              </button>
-            )}
             <span className="f-topbar-separator" />
             <button
               className="f-icon-btn"
@@ -599,7 +582,7 @@ export default function FinanceWorkspace() {
                 )}
               </div>
               <div className="f-toolbar-controls">
-                <PeriodPicker month={month} onChange={setMonth} />
+                <PeriodPicker range={range} onChange={setRange} />
                 <button
                   className="f-icon-btn"
                   aria-label="Atualizar dados"
@@ -694,6 +677,7 @@ export default function FinanceWorkspace() {
                 <FinanceOverview
                   snapshot={snapshot}
                   month={month}
+                  range={range}
                   format={value}
                   onNavigate={go}
                   onDialog={openDialog}
@@ -728,6 +712,7 @@ export default function FinanceWorkspace() {
                   page={page}
                   snapshot={snapshot}
                   month={month}
+                  range={range}
                   format={value}
                   onDialog={openDialog}
                   onPlanning={openPlanning}

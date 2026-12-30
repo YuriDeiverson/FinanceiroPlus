@@ -108,14 +108,34 @@
   outline: 2px solid var(--f-accent);
   outline-offset: 1px;
 }
+.f-period-presets { display:flex; gap:8px; margin-bottom:16px; }
+.f-period-presets button { padding:9px 13px; border:1px solid var(--f-line); border-radius:20px; font-size:11px; background:var(--f-accent-soft); color:var(--f-accent); }
+.f-period-presets button:hover { border-color:var(--f-accent); }
+.f-range-inputs { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin-bottom:18px; }
+.f-range-inputs label { min-width:0; color:var(--f-muted); font-size:10px; }
+.f-range-inputs input { width:100%; min-width:0; display:block; margin-top:6px; padding:9px 7px; border:1px solid var(--f-line); border-radius:9px; background:var(--f-raised); color:var(--f-text); font-family:inherit; font-size:11px; }
+.f-range-inputs input:focus-visible { outline:2px solid var(--f-accent); outline-offset:2px; }
+.f-period-popover .react-calendar__tile--range:not(.react-calendar__tile--rangeStart):not(.react-calendar__tile--rangeEnd) { background-color:var(--f-accent-soft)!important; color:var(--f-accent); border-radius:5px; }
+.f-period-popover .react-calendar__tile--hover { background-color:var(--f-accent-soft); }
+.f-period-popover .f-range-apply { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; min-height:42px; margin-top:16px; font-size:12px; }
+.f-range-apply:disabled { opacity:.45; cursor:not-allowed; }
+.f-workspace .f-period-popover .react-calendar__tile--rangeStart,
+.f-workspace .f-period-popover .react-calendar__tile--rangeEnd {
+  background-color:var(--f-accent)!important;
+  color:#fff!important;
+  font-weight:600;
+}
 .f-workspace .f-period > button {
   min-height: 38px;
+}
+@media (max-width:1099px) {
+  .f-period-popover { left:0; right:auto; }
 }
 @media (max-width: 749px) {
   .f-period-popover {
     width: min(338px, calc(100vw - 32px));
     padding: 18px;
-    max-height: calc(100dvh - 190px);
+    max-height: calc(100dvh - 230px);
     overflow: auto;
   }
   .f-period-popover .react-calendar__tile {
