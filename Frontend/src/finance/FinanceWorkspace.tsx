@@ -591,46 +591,53 @@ export default function FinanceWorkspace() {
           </div>
         </header>
         <main id="finance-main" className="f-main">
-          <div className="f-workspace-toolbar">
-            <div className="f-context-title">
-              {page !== "dashboard" && page !== "cards" && (
-                <h1>{nav.find((n) => n.id === page)?.label}</h1>
-              )}
-            </div>
-            <div className="f-toolbar-controls">
-              <PeriodPicker month={month} onChange={setMonth} />
-              <button
-                className="f-icon-btn"
-                aria-label="Atualizar dados"
-                disabled={loading}
-                onClick={() => void load()}
-              >
-                <RefreshCw size={16} className={loading ? "f-spinning" : ""} />
-              </button>
-              <div className="f-quick-actions">
-                <div>
-                  <button
-                    className="f-received-btn"
-                    disabled={!snapshot}
-                    onClick={() => setDialog({ kind: "entry", type: "income" })}
-                  >
-                    <ArrowDownLeft size={17} />
-                    Recebi
-                  </button>
-                  <button
-                    className="f-primary-btn"
-                    disabled={!snapshot}
-                    onClick={() =>
-                      setDialog({ kind: "entry", type: "expense" })
-                    }
-                  >
-                    <Plus size={17} />
-                    Nova despesa
-                  </button>
+          {page === "dashboard" && (
+            <div className="f-workspace-toolbar">
+              <div className="f-context-title">
+                {page !== "dashboard" && page !== "cards" && (
+                  <h1>{nav.find((n) => n.id === page)?.label}</h1>
+                )}
+              </div>
+              <div className="f-toolbar-controls">
+                <PeriodPicker month={month} onChange={setMonth} />
+                <button
+                  className="f-icon-btn"
+                  aria-label="Atualizar dados"
+                  disabled={loading}
+                  onClick={() => void load()}
+                >
+                  <RefreshCw
+                    size={16}
+                    className={loading ? "f-spinning" : ""}
+                  />
+                </button>
+                <div className="f-quick-actions">
+                  <div>
+                    <button
+                      className="f-received-btn"
+                      disabled={!snapshot}
+                      onClick={() =>
+                        setDialog({ kind: "entry", type: "income" })
+                      }
+                    >
+                      <ArrowDownLeft size={17} />
+                      Recebi
+                    </button>
+                    <button
+                      className="f-primary-btn"
+                      disabled={!snapshot}
+                      onClick={() =>
+                        setDialog({ kind: "entry", type: "expense" })
+                      }
+                    >
+                      <Plus size={17} />
+                      Nova despesa
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
+          )}
           {notice && (
             <div className="f-notice" role="status">
               <Check size={17} />
@@ -759,15 +766,17 @@ export default function FinanceWorkspace() {
           <ArrowUpRight size={20} />
           <span>Despesas</span>
         </button>
-        <button
-          className="f-bottom-add"
-          aria-label="Registrar despesa"
-          disabled={!snapshot}
-          onClick={() => setDialog({ kind: "entry", type: "expense" })}
-        >
-          <Plus size={24} />
-          <span>Registrar</span>
-        </button>
+        {page === "dashboard" && (
+          <button
+            className="f-bottom-add"
+            aria-label="Registrar despesa"
+            disabled={!snapshot}
+            onClick={() => setDialog({ kind: "entry", type: "expense" })}
+          >
+            <Plus size={24} />
+            <span>Registrar</span>
+          </button>
+        )}
         <button
           aria-current={page === "cards" ? "page" : undefined}
           onClick={() => go("cards")}

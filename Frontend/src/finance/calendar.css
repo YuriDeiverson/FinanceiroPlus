@@ -1,0 +1,140 @@
+.f-period {
+  border-radius: 14px;
+  padding: 3px;
+  background: var(--f-card);
+}
+.f-period-trigger {
+  min-width: 155px;
+  font-weight: 500;
+  letter-spacing: -0.15px;
+}
+.f-period-popover {
+  width: 338px;
+  padding: 22px;
+  border-radius: 22px;
+  border: 1px solid var(--f-line);
+  box-shadow: 0 18px 60px #12362820;
+}
+.f-calendar-heading {
+  padding: 0 2px 18px;
+}
+.f-calendar-heading > span {
+  font-size: 8px;
+  letter-spacing: 1.6px;
+  font-weight: 600;
+  color: var(--f-accent);
+}
+.f-calendar-heading > strong {
+  display: block;
+  font-size: 16px;
+  letter-spacing: -0.4px;
+  margin-top: 7px;
+  font-weight: 500;
+}
+.f-calendar-heading > p {
+  font-size: 11px;
+  line-height: 1.6;
+  color: var(--f-muted);
+  margin-top: 6px;
+}
+.f-period-popover .react-calendar__navigation {
+  gap: 4px;
+  margin-bottom: 12px;
+  align-items: center;
+}
+.f-period-popover .react-calendar__navigation button {
+  min-width: 34px;
+  min-height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+}
+.f-period-popover .react-calendar__navigation__label {
+  font-size: 13px;
+  font-weight: 500;
+  text-transform: capitalize;
+}
+.f-period-popover .react-calendar__month-view__weekdays {
+  font-size: 10px;
+  color: var(--f-muted);
+  text-align: center;
+  font-weight: 500;
+  margin-bottom: 8px;
+}
+.f-period-popover .react-calendar__month-view__weekdays abbr {
+  text-decoration: none;
+  cursor: default;
+}
+.f-period-popover .react-calendar__month-view__weekdays__weekday {
+  padding: 5px 0;
+}
+.f-period-popover .react-calendar__tile {
+  padding: 0;
+  min-height: 38px;
+  border: 3px solid transparent;
+  background-clip: padding-box;
+  border-radius: 13px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.f-period-popover .react-calendar__tile--now {
+  box-shadow: none;
+  font-weight: 600;
+  color: var(--f-accent);
+  background-color: var(--f-accent-soft);
+}
+.f-period-popover .react-calendar__tile--active {
+  background-color: var(--f-accent) !important;
+  color: var(--f-card);
+  font-weight: 600;
+}
+.f-period-popover .react-calendar__month-view__days__day--neighboringMonth {
+  color: var(--f-muted);
+  opacity: 0.42;
+}
+.f-period-popover .react-calendar__year-view__months .react-calendar__tile,
+.f-period-popover .react-calendar__decade-view__years .react-calendar__tile {
+  min-height: 55px;
+  text-transform: capitalize;
+}
+.f-period-popover > .f-text-btn {
+  border-top: 1px solid var(--f-line);
+  padding-top: 14px;
+  margin-top: 15px;
+  min-height: 44px;
+}
+.f-period-popover .react-calendar button:focus-visible {
+  outline: 2px solid var(--f-accent);
+  outline-offset: 1px;
+}
+.f-workspace .f-period > button {
+  min-height: 38px;
+}
+@media (max-width: 749px) {
+  .f-period-popover {
+    width: min(338px, calc(100vw - 32px));
+    padding: 18px;
+    max-height: calc(100dvh - 190px);
+    overflow: auto;
+  }
+  .f-period-popover .react-calendar__tile {
+    min-height: 41px;
+  }
+  .f-calendar-heading > strong {
+    font-size: 17px;
+  }
+  .f-calendar-heading > p {
+    font-size: 12px;
+  }
+  .f-period-trigger {
+    min-width: 148px;
+  }
+}
+
+.f-bottom-nav:not(:has(.f-bottom-add)) {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+@media (max-width:749px) {
+  .f-workspace .f-topbar-actions > .f-workspace-name { display:none; }
+}

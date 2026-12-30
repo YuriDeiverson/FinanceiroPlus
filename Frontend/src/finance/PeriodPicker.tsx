@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
 import { addMonth, monthName } from "./model";
+import "./calendar.css";
 const Calendar = lazy(() => import("react-calendar"));
 export default function PeriodPicker({
   month,
@@ -36,6 +37,7 @@ export default function PeriodPicker({
       <button
         className="f-period-trigger"
         aria-label="Mês de referência"
+        aria-haspopup="dialog"
         aria-expanded={open}
         onClick={() => setOpen(!open)}
       >
@@ -54,13 +56,28 @@ export default function PeriodPicker({
           role="dialog"
           aria-label="Escolher período"
         >
+          <div className="f-calendar-heading">
+            <span>PERÍODO DO PAINEL</span>
+            <strong>Qual mês você quer consultar?</strong>
+            <p>Selecione um dia para ver os registros daquele mês.</p>
+          </div>
           <Suspense fallback={<p role="status">Abrindo calendário…</p>}>
             <Calendar
               locale="pt-BR"
               value={new Date(month + "-15T12:00:00")}
-              defaultView="year"
-              maxDetail="year"
+              defaultView="month"
+              maxDetail="month"
               minDetail="decade"
+              prev2Label={null}
+              next2Label={null}
+              prevLabel={<ChevronLeft size={17} />}
+              nextLabel={<ChevronRight size={17} />}
+              prevAriaLabel="Mostrar mês anterior"
+              nextAriaLabel="Mostrar próximo mês"
+              navigationAriaLabel="Alterar mês ou ano"
+              formatShortWeekday={(_, date) =>
+                ["D", "S", "T", "Q", "Q", "S", "S"][date.getDay()]
+              }
               onChange={(value) => {
                 if (value instanceof Date) {
                   onChange(
